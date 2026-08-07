@@ -251,7 +251,11 @@ $result = [pscustomobject]@{
         Hvci = $hvciVerdict
         AntiCheat = 'NotCertified'
         Notes = @(
-            '静态检查通过不等于 HVCI 重启后运行验证通过。',
+            $(if ($hvciVerdict -eq 'EnabledAndRunning') {
+                '当前已观测到 HVCI 正在运行；仍需同时确认显卡 ProblemCode=0 和实际内核哈希。'
+            } else {
+                '静态检查通过不等于 HVCI 重启后运行验证通过。'
+            }),
             'Project Falcon CAT 为自签名且当前不受系统信任；AMD 内核自身的嵌入式签名有效。',
             '反作弊策略由各游戏和厂商动态决定，脚本不能保证全部兼容。'
         )

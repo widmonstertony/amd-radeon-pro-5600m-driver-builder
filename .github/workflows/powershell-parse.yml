@@ -28,3 +28,23 @@ jobs:
             }
           }
           if ($failed) { throw 'PowerShell syntax validation failed.' }
+      - name: Build and inspect source-only Release asset
+        shell: powershell
+        run: |
+          $output = Join-Path $env:RUNNER_TEMP 'release'
+          .\scripts\New-GitHubReleaseAsset.ps1 -Version 'ci' -OutputDirectory $output
+          $asset = Get-ChildItem -LiteralPath $output -Filter '*.zip' -File | Select-Object -First 1
+          if ($null -eq $asset) { throw 'Release ZIP was not created.' }
+          $extract = Join-Path $env:RUNNER_TEMP 'release-inspection'
+          Expand-Archive -LiteralPath $asset.FullName -DestinationPath $extract
+          $forbidden = @(Get-ChildItem -LiteralPath $extract -Recurse -File | Where-Object {
+            $_.Extension -in '.sys','.dll','.cat','.pfx','.p12','.cer','.exe'
+          })
+          if ($forbidden.Count -gt 0) {
+            throw "Public asset contains forbidden binary/certificate files: $($forbidden.FullName -join ', ')"
+          }
+          foreach ($required in @('README.md','README.zh-CN.md','START.cmd','BUILD-PACKAGE.cmd','RELEASE-MANIFEST.json')) {
+            if (-not (Test-Path -LiteralPath (Join-Path $extract $required))) {
+              throw "Release asset is missing $required"
+            }
+          }

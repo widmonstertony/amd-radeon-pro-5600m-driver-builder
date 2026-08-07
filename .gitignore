@@ -11,6 +11,8 @@ Official_*/
 Hybrid_Driver*/
 payload/
 offline-kit/
+dist/
+AMD5600M-Falcon-26.6.1-OfflineKit/
 *.pfx
 *.cer
 
