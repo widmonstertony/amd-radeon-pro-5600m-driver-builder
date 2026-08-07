@@ -1,0 +1,30 @@
+# 运行日志和本机状态
+*.log
+*.dmp
+ROLLBACK-STATE.json
+state/
+reports/
+
+# 驱动负载由用户从合法来源准备，不提交到 Git
+Falcon_Driver_*/
+Official_*/
+Hybrid_Driver*/
+payload/
+offline-kit/
+*.pfx
+*.cer
+
+# 旧实验构建产物
+AMD5600M-*.json
+FALCON-MANIFEST.json
+FALCON-STATIC-VALIDATION.json
+BUILD-REPORT.md
+FALCON-2661-BUILD-REPORT.md
+Build-AMD5600MDriver.ps1
+Build-AMD5600MHybridDriver.ps1
+
+# 编辑器/系统文件
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
