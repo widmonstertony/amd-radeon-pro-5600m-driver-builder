@@ -18,6 +18,7 @@
 | 内核 SHA-256 | `B4D8F52B89FE585438E3FFE011770524D93015C130E102E2C020CAAF4489B8FF` |
 | 内核嵌入签名 | AMD 有效签名 |
 | Falcon CAT | Project Falcon 自签名，当前 Windows 根信任不接受 |
+| 游戏实测 | 用户报告《Forza Horizon 6》可正常运行；这不是反作弊认证 |
 
 同一台机器上，简单替换 26.7.1 内核/负载的两种实验都在重启后触发 Code 31，因此这些旧实验不再用于部署。
 
@@ -30,6 +31,7 @@
 - Falcon 驱动目录由 `CN=Project Falcon` 自签名，系统当前不信任该根。一次性 F7 允许安装，但它不会因此变成 WHQL 驱动。
 - 没有脚本可以保证“所有反作弊”。反作弊规则会更新，也可能检查 Secure Boot、TPM、IOMMU/DMAr、HVCI、易受攻击驱动列表和厂商签名策略。
 - 本机检查时未发现已安装的 Vanguard、Easy Anti-Cheat、BattlEye 等常见服务，因此目前没有实际游戏级兼容结果。
+- bananakid 的“WHQL Digital Signature Link”是另一份微软签名的官方 AMD 24.12.1 驱动包；它的 INF 不包含 `DEV_7360`，不会给 Falcon 包重新签名，也不能把 Falcon 包变成 WHQL。
 
 详见 [安全与反作弊说明](docs/SECURITY-AND-ANTICHEAT.md)。
 

@@ -12,6 +12,17 @@
 
 不建议导入 Project Falcon PFX/根证书：它扩大了本机信任面，而且把一个公开流通的私钥加入信任链不能提高真实身份保证。仓库故意不包含、也不自动导入 PFX/CER。
 
+## bananakid 的证书和 “WHQL Link” 实测
+
+本机对 bananakid 24.12.1 包的文件做了直接签名检查：
+
+- `Driver\amdgpu.cat` 由自签名的 `Boot Camp Hardware Certification Authority` 签署；当前 Windows 验证结果同样是根不受信任。
+- `Certificate\Boot Camp.cer` 的指纹为 `D12D9BE90A79039DD50923BA9579F24EF8CF246C`，当前未安装到本机受信任根或 Trusted Publishers。
+- `WHQL\u0410212.cat` 的确拥有有效 Microsoft Windows Hardware Compatibility Publisher 签名。
+- 但配套 `u0410212.inf` 不包含 Radeon Pro 5600M 的 `PCI\VEN_1002&DEV_7360&SUBSYS_021E106B`，它是另一份官方 AMD 驱动包，不是 Falcon INF 的签名。
+
+因此，“WHQL Digital Signature Link”至多是把另一份真 WHQL 包暂存到 Driver Store。它不会改变当前绑定的 `oem124.inf/u0201163.inf` 的目录签名，也不能作为 Falcon 已获 WHQL 或一定通过 EAC 的证据。本仓库不提供把该机制用于规避反作弊检查的自动化。
+
 ## HVCI 当前判断
 
 本机已观测到：
@@ -72,3 +83,5 @@ Riot 资料：[VAN: RESTRICTION](https://support-leagueoflegends.riotgames.com/h
 6. 反作弊游戏：先用不重要账号/不影响排位的模式，记录明确错误代码。
 
 任何阶段出现 Code 31/43/52、黑屏、TDR 或 BSOD，都先回退，不要继续叠加修改。
+
+当前用户已报告《Forza Horizon 6》运行正常。这是有价值的图形运行验证，但如果该次启动没有加载目标反作弊服务，就不能据此推断 EAC、BattlEye 或 Vanguard 兼容。
