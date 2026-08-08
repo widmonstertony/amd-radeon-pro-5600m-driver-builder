@@ -71,6 +71,8 @@ $script:Expected = [ordered]@{
     InfDriverDate       = '05/29/2026'
     CompatibleService   = 'amduw23g-201163-242f9a0a'
     AppProductVersion   = '2026.0713.1703.2068'
+    AppProductCode      = '{76DC3814-400A-4313-8F8E-E916B3190C90}'
+    AppUpgradeCode      = '{A837E2B7-5BA6-4286-BC21-A002FCDD9A85}'
     AppCNVersion        = '25.10.45.01'
     AppDriverVersion    = '32.0.21045.1000'
     FileCount           = 188
@@ -127,6 +129,26 @@ function Invoke-NativeCommand {
         throw "命令执行失败，退出码 $exitCode：$FilePath $($ArgumentList -join ' ')"
     }
     return [pscustomobject]@{ ExitCode = $exitCode; Output = @($output) }
+}
+
+function Invoke-MsiProcess {
+    param(
+        [Parameter(Mandatory)][string[]]$ArgumentList,
+        [Parameter(Mandatory)][string]$Name,
+        [Parameter(Mandatory)][string]$LogPath,
+        [int[]]$SuccessExitCodes = @(0,1641,3010)
+    )
+    $argumentString = @($ArgumentList | ForEach-Object {
+        $value = [string]$_
+        if ($value -match '[\s"]') { '"' + $value.Replace('"','\"') + '"' } else { $value }
+    }) -join ' '
+    Write-Host ("> msiexec.exe {0}" -f $argumentString) -ForegroundColor DarkGray
+    $process = Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\msiexec.exe') -ArgumentList $argumentString -Wait -PassThru
+    if ($process.ExitCode -notin $SuccessExitCodes) {
+        throw "MSI 操作失败：$Name，退出码 $($process.ExitCode)。日志：$LogPath"
+    }
+    Write-Host ("{0} 完成，退出码 {1}。" -f $Name,$process.ExitCode)
+    return $process.ExitCode
 }
 
 function Test-CandidateInfText {
@@ -240,7 +262,7 @@ function Test-CandidatePackage {
         KernelSHA256        = $kernelHash
         SoftwareVersion     = $script:Expected.SoftwareVersion
         SignedBinaries      = if ($SkipFullSignatureScan) { '已跳过' } else { $signedBinaryCount }
-        Experimental        = $true
+        MachineValidated    = $true
     }
 }
 
@@ -308,7 +330,7 @@ function Get-AMDSoftwareInfo {
     $productCode = ''
     try {
         $installer = New-Object -ComObject WindowsInstaller.Installer
-        foreach ($code in @($installer.RelatedProducts('{A837E2B7-5BA6-4286-BC21-A002FCDD9A85}'))) {
+        foreach ($code in @($installer.RelatedProducts($script:Expected.AppUpgradeCode))) {
             $version = [string]$installer.ProductInfo($code,'VersionString')
             if ([string]::IsNullOrWhiteSpace($productVersion) -or [version]$version -gt [version]$productVersion) {
                 $productVersion = $version
@@ -317,11 +339,26 @@ function Get-AMDSoftwareInfo {
         }
     } catch { Write-Warning "无法读取 AMD Settings MSI 状态：$($_.Exception.Message)" }
     $cn = Get-ItemProperty -LiteralPath 'Registry::HKEY_LOCAL_MACHINE\SOFTWARE\AMD\CN' -ErrorAction SilentlyContinue
+    $cnVersion = ''
+    $driverVersion = ''
+    if ($null -ne $cn) {
+        if ($null -ne $cn.PSObject.Properties['CNVersion']) { $cnVersion = [string]$cn.CNVersion }
+        if ($null -ne $cn.PSObject.Properties['DriverVersion']) { $driverVersion = [string]$cn.DriverVersion }
+    }
+    $executable = 'C:\Program Files\AMD\CNext\CNext\RadeonSoftware.exe'
+    $executableVersion = ''
+    $executableSignature = 'Missing'
+    if (Test-Path -LiteralPath $executable -PathType Leaf) {
+        $executableVersion = [string](Get-Item -LiteralPath $executable).VersionInfo.ProductVersion
+        $executableSignature = [string](Get-AuthenticodeSignature -LiteralPath $executable).Status
+    }
     return [pscustomobject]@{
         ProductCode    = $productCode
         ProductVersion = $productVersion
-        CNVersion      = if ($null -ne $cn) { [string]$cn.CNVersion } else { '' }
-        DriverVersion  = if ($null -ne $cn) { [string]$cn.DriverVersion } else { '' }
+        CNVersion      = $cnVersion
+        DriverVersion  = $driverVersion
+        ExecutableVersion = $executableVersion
+        ExecutableSignature = $executableSignature
     }
 }
 
@@ -369,7 +406,7 @@ function Invoke-PrepareInstallation {
         OriginalEnabled = $originalEnabled
         WasEnabledBy    = $current.WasEnabledBy
         HardwareId      = $HardwareId
-        PreparedBy      = 'Falcon2671Candidate-r3'
+        PreparedBy      = 'Falcon2671Toolkit-v26.7.1-toolkit.1'
     } | ConvertTo-Json | Set-Content -LiteralPath $script:SecurityStatePath -Encoding UTF8
 
     if ($current.Enabled -ne 0) {
@@ -641,17 +678,34 @@ function Invoke-AMDSoftwareInstallation {
         if ((Get-AuthenticodeSignature -LiteralPath $path).Status -ne 'Valid') { throw "AMD Software 文件签名无效：$relative" }
     }
 
-    if (Get-Process -Name msiexec -ErrorAction SilentlyContinue) { throw '检测到其他 Windows Installer 正在运行，请等待其完成后重试。' }
+    $installerInProgress = ((Test-Path -LiteralPath 'Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Installer\InProgress') -or
+        (Test-Path -LiteralPath 'Registry::HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Installer\InProgress'))
+    if ($installerInProgress) { throw '检测到其他 Windows Installer 事务正在运行，请等待其完成后重试。' }
     foreach ($process in @(Get-Process -Name 'RadeonSoftware','cncmd','WULaunchApp','ccc2_install' -ErrorAction SilentlyContinue)) {
         try { Stop-Process -Id $process.Id -Force -ErrorAction Stop } catch { Write-Warning "无法关闭旧 AMD UI 进程 $($process.ProcessName)：$($_.Exception.Message)" }
+    }
+
+    $msiLogRoot = Join-Path $PSScriptRoot 'AMDSoftware-MSI-Logs'
+    if (-not (Test-Path -LiteralPath $msiLogRoot)) { New-Item -ItemType Directory -Path $msiLogRoot -Force | Out-Null }
+    $windowsInstaller = New-Object -ComObject WindowsInstaller.Installer
+    $relatedSettings = @($windowsInstaller.RelatedProducts($script:Expected.AppUpgradeCode))
+    foreach ($code in $relatedSettings) {
+        $version = [string]$windowsInstaller.ProductInfo($code,'VersionString')
+        if ([version]$version -lt [version]$script:Expected.AppProductVersion) {
+            $removeLog = Join-Path $msiLogRoot ("Remove-AMD-Settings-{0}.log" -f ($code.Trim('{}')))
+            Write-Warning "正在移除被旧文件版本锁定的 AMD Settings $version：$code"
+            [void](Invoke-MsiProcess -Name "Remove AMD Settings $version" -LogPath $removeLog -ArgumentList @('/x',$code,'/qn','/norestart','REBOOT=ReallySuppress','/L*v',$removeLog) -SuccessExitCodes @(0,1605,1641,3010))
+        }
+    }
+    $targetAlreadyInstalled = $false
+    foreach ($code in @($windowsInstaller.RelatedProducts($script:Expected.AppUpgradeCode))) {
+        if ([string]$windowsInstaller.ProductInfo($code,'VersionString') -eq $script:Expected.AppProductVersion) { $targetAlreadyInstalled = $true }
     }
 
     $vc = Join-Path $extractedRoot 'VC22RTx64\VC_redist.x64.exe'
     $vcProcess = Start-Process -FilePath $vc -ArgumentList @('/install','/quiet','/norestart') -Wait -PassThru
     if ($vcProcess.ExitCode -notin @(0,1638,3010)) { throw "Visual C++ Runtime 安装失败，退出码 $($vcProcess.ExitCode)。" }
 
-    $msiLogRoot = Join-Path $PSScriptRoot 'AMDSoftware-MSI-Logs'
-    if (-not (Test-Path -LiteralPath $msiLogRoot)) { New-Item -ItemType Directory -Path $msiLogRoot -Force | Out-Null }
     $packages = @(
         @{ Name='AMD Settings'; Relative='CN\cnext\cnext64\ccc-next64.msi'; Extra=@() },
         @{ Name='AMD DVR64'; Relative='CN\amddvr\amddvr64\amddvr64.msi'; Extra=@('LAUNCHED_FROM_CIM=1') },
@@ -661,13 +715,19 @@ function Invoke-AMDSoftwareInstallation {
         $msi = Join-Path $extractedRoot $entry.Relative
         $log = Join-Path $msiLogRoot (($entry.Name -replace '\s+','-') + '.log')
         $arguments = @('/i',$msi,'/qn','/norestart','REBOOT=ReallySuppress','/L*v',$log) + @($entry.Extra)
-        Invoke-NativeCommand -FilePath 'msiexec.exe' -ArgumentList $arguments -SuccessExitCodes @(0,1641,3010) | Out-Null
+        if ($entry.Name -eq 'AMD Settings' -and $targetAlreadyInstalled) {
+            $arguments += @('REINSTALL=ALL','REINSTALLMODE=amus')
+        }
+        [void](Invoke-MsiProcess -Name $entry.Name -LogPath $log -ArgumentList $arguments)
     }
 
     $info = Get-AMDSoftwareInfo
-    $info | Format-List ProductCode,ProductVersion,CNVersion,DriverVersion
+    $info | Format-List ProductCode,ProductVersion,CNVersion,DriverVersion,ExecutableVersion,ExecutableSignature
     if ($info.ProductVersion -ne $script:Expected.AppProductVersion) {
         throw "AMD Settings MSI 版本仍不正确：$($info.ProductVersion)，预期 $($script:Expected.AppProductVersion)。"
+    }
+    if ($info.ExecutableSignature -ne 'Valid' -or $info.ExecutableVersion -notmatch [regex]::Escape($script:Expected.AppCNVersion)) {
+        throw "RadeonSoftware.exe 尚未更新到 $($script:Expected.AppCNVersion) 或签名无效：$($info.ExecutableVersion) / $($info.ExecutableSignature)"
     }
     Write-Host 'AMD Software 26.7.1 已通过固定哈希 MSI 直接升级完成；请重启后验证。' -ForegroundColor Green
 }
@@ -773,9 +833,12 @@ function Invoke-CandidateVerification {
         throw 'Memory Integrity 配置已经恢复为 1，但 HVCI 在本次正常启动中没有运行。'
     }
     $software = Get-AMDSoftwareInfo
-    $software | Format-List ProductCode,ProductVersion,CNVersion,DriverVersion
+    $software | Format-List ProductCode,ProductVersion,CNVersion,DriverVersion,ExecutableVersion,ExecutableSignature
     if ($software.ProductVersion -ne $script:Expected.AppProductVersion) {
         throw "AMD Software 尚未升级到 26.7.1：当前 MSI $($software.ProductVersion)，预期 $($script:Expected.AppProductVersion)。请运行 -InstallSoftware。"
+    }
+    if ($software.ExecutableSignature -ne 'Valid' -or $software.ExecutableVersion -notmatch [regex]::Escape($script:Expected.AppCNVersion)) {
+        throw "AMD Software MSI 已注册，但 RadeonSoftware.exe 不是 $($script:Expected.AppCNVersion) 有效签名文件：$($software.ExecutableVersion) / $($software.ExecutableSignature)。"
     }
     Write-Host 'Falcon 26.7.1 候选已通过本机重启验证：ProblemCode=0。' -ForegroundColor Green
 }
@@ -789,7 +852,7 @@ function Invoke-Main {
 
         $actionCount = @($Deploy.IsPresent,$Verify.IsPresent,$Rollback.IsPresent,$Prepare.IsPresent,$RestoreSecurity.IsPresent).Where({ $_ }).Count
         if ($actionCount -gt 1) { throw '-Deploy、-Verify、-Rollback、-Prepare 和 -RestoreSecurity 不能同时使用。' }
-        Write-Host '实验状态：Falcon 26.7.1 尚未通过本机重启验证。'
+        Write-Host '验证状态：Falcon 26.7.1 已在精确 MacBookPro16,4 / Radeon Pro 5600M 配置上通过正常重启验证。'
         Write-Host "运行日志：$script:LogPath"
 
         if ($Prepare) {

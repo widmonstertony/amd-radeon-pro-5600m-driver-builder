@@ -25,7 +25,7 @@ try {
         'START.cmd','START-GUI.cmd','Install-AMD5600MFalcon2671.ps1',
         'scripts\AMD5600M-GUI.ps1','scripts\Build-AMD5600MFalcon2671OfflineKit.ps1','scripts\New-GitHubReleaseAsset.ps1',
         'docs\GUI-GUIDE.md','docs\GUI-GUIDE.zh-CN.md','docs\REINSTALL.md','docs\SECURITY-AND-ANTICHEAT.md',
-        'config\candidate-package-26.7.1.json'
+        'config\validated-package.json'
     )
     foreach ($relative in $relativeFiles) {
         $source = Join-Path $repoRoot $relative

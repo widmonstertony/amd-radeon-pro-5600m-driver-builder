@@ -208,7 +208,7 @@ try {
     foreach ($relative in @(
         'scripts\AMD5600M-GUI.ps1','scripts\Build-AMD5600MFalcon2671OfflineKit.ps1',
         'docs\GUI-GUIDE.md','docs\GUI-GUIDE.zh-CN.md','docs\REINSTALL.md','docs\SECURITY-AND-ANTICHEAT.md',
-        'config\candidate-package-26.7.1.json'
+        'config\validated-package.json'
     )) {
         $source = Join-Path $repoRoot $relative
         if (Test-Path -LiteralPath $source -PathType Leaf) { Copy-Item -LiteralPath $source -Destination (Join-Path $output $relative) }

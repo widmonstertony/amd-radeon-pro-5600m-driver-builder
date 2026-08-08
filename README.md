@@ -93,6 +93,6 @@ Rollback or explicitly restore the recorded Memory Integrity configuration:
 
 ## Project status
 
-The byte-for-byte local builder passes: 188 files, expected INF hash and compatible-kernel hash. A GitHub release is published only after a normal-boot device/HVCI/AMD Software verification is recorded in `config/`.
+Validated on 2026-08-08 after normal restarts. The recorded result is `BootId 276 → 278`, `ProblemCode=0`, HVCI active (`Code Integrity 0x0000F401`), the exact compatible running kernel, AMD Settings MSI `2026.0713.1703.2068`, and a valid-signed `RadeonSoftware.exe 25.10.45.01`. The GUI launch test remained running with no matching Application crash event. See `config/validated-package.json` for the machine-readable evidence.
 
 This is not an AMD, Apple, Microsoft or Project Falcon product. MIT covers only this repository's original scripts and documentation; upstream materials remain subject to their owners' terms. See [NOTICE.md](NOTICE.md).

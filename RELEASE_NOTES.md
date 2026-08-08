@@ -10,4 +10,4 @@
 - Requires `ProblemCode=0`, exact INF/service/running-kernel values, restored HVCI when configured, and AMD Settings MSI `2026.0713.1703.2068`.
 - Public asset remains source-only. The full personal AMD package is generated locally and is not redistributed through GitHub.
 
-Release publication is gated on recorded normal-boot validation in `config/candidate-package-26.7.1.json`.
+Normal-boot validation passed on 2026-08-08. Evidence is recorded in `config/validated-package.json`. This validates only the exact listed MacBookPro16,4 hardware profile; anti-cheat compatibility is not certified.

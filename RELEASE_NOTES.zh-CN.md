@@ -10,4 +10,4 @@
 - 成功必须满足 `ProblemCode=0`、精确 INF/服务/实际内核、配置开启时 HVCI 恢复运行，以及 AMD Settings MSI `2026.0713.1703.2068`。
 - 公开资产仍然只含源码。完整个人 AMD 包只在本机生成，不通过 GitHub 重新分发。
 
-只有在 `config/candidate-package-26.7.1.json` 记录正常启动验证后才发布 Release。
+正常启动验证已于 2026-08-08 通过，证据记录在 `config/validated-package.json`。该结果只适用于列出的精确 MacBookPro16,4 硬件配置，不构成反作弊认证。

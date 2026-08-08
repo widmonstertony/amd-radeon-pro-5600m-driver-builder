@@ -93,6 +93,6 @@ GUI 会保留所有错误和详细日志。Windows 的安全机制决定了整�
 
 ## 当前状态
 
-本地字节级构建已经通过：188 个文件、最终 INF 哈希和兼容内核哈希全部一致。只有在记录正常启动后的设备、HVCI 和 AMD Software 验证结果后，才会发布对应 GitHub Release。
+已于 2026-08-08 经过正常重启实机验证。记录结果为 `BootId 276 → 278`、`ProblemCode=0`、HVCI 正常运行（`Code Integrity 0x0000F401`）、实际兼容内核完全匹配、AMD Settings MSI `2026.0713.1703.2068`，以及带有效签名的 `RadeonSoftware.exe 25.10.45.01`。GUI 启动后进程保持运行，应用程序日志没有对应崩溃事件。机器可读证据见 `config/validated-package.json`。
 
 本项目不是 AMD、Apple、Microsoft 或 Project Falcon 的官方产品。MIT 只适用于本仓库原创脚本和文档；上游材料继续受各自权利人的条款约束。详见 [NOTICE.md](NOTICE.md)。
