@@ -1,28 +1,13 @@
-# AMD Radeon Pro 5600M Falcon 26.6.1 Toolkit — GUI single-package release
+# Falcon 26.7.1 Toolkit release notes
 
-## Highlights
+## v26.7.1-toolkit.1
 
-- New bilingual WPF GUI launched by `START-GUI.cmd` or `START.cmd`.
-- Direct AMD 26.6.1 and fixed Project Falcon commit downloads.
-- Explicit AMD EULA acceptance before the official driver download.
-- One final Falcon driver package; no complete bananakid rollback tree.
-- Project Falcon's 13 MB compressed compatible kernel is extracted locally and checked against the validated SHA-256.
-- One-button driver plus AMD Software installation after the required F7 boot.
-- Recovery restores the previously bound Driver Store INF when available, or safely removes Falcon and rescans devices.
-- English and Simplified Chinese documentation for clean-Windows and offline reuse.
+- Adds an exact-hash local builder for a complete personal AMD Software 26.7.1 offline kit.
+- Adds a redesigned bilingual WPF GUI with build, security preparation, F7 install, direct AMD Software MSI installation, normal-boot verification and rollback stages.
+- Replaces the hanging `WULaunchApp` wait with signed, fixed-hash direct MSI installation and individual logs.
+- Enforces the single validated `MacBookPro16,4` Radeon Pro 5600M hardware ID.
+- Records install `BootId`; post-reboot verification refuses to pass in the original F7 session.
+- Requires `ProblemCode=0`, exact INF/service/running-kernel values, restored HVCI when configured, and AMD Settings MSI `2026.0713.1703.2068`.
+- Public asset remains source-only. The full personal AMD package is generated locally and is not redistributed through GitHub.
 
-## Validated result
-
-- Apple `MacBookPro16,4`
-- Radeon Pro 5600M exact hardware ID
-- Display version `32.0.21043.12001`
-- AMD kernel `30.0.21030.1003`
-- Reboot result `ProblemCode=0`
-- HVCI active with the driver still at `ProblemCode=0`
-- Forza Horizon 6 reported working normally
-
-## Important limitations
-
-- The public release contains tooling only; AMD binaries are downloaded directly and assembled locally.
-- Installation requires a one-time Windows F7 session because the modified package is not WHQL trusted.
-- Anti-cheat compatibility is not certified or guaranteed.
+Release publication is gated on recorded normal-boot validation in `config/candidate-package-26.7.1.json`.
