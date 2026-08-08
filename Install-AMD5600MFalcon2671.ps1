@@ -6,12 +6,12 @@
 
 .DESCRIPTION
     不带参数时只做离线校验，不修改系统。-Deploy 会在用户已经通过 Windows
-    高级启动 7/F7 一次性禁用驱动签名强制的当前启动中安装候选包，并记录安装前
+    高级启动 7/F7 一次性禁用驱动签名强制的当前启动中安装兼容包，并记录安装前
     OEM INF。-Verify 用于重启后验证，-Rollback 恢复安装前驱动。
 
-    候选包组合：AMD 官方 26.7.1 用户态负载 + 完整迁移的 Falcon 5600M INF
+    兼容包组合：AMD 官方 26.7.1 用户态负载 + 完整迁移的 Falcon 5600M INF
     配置 + AMD 30.0.21030.1003 已签名兼容内核。它不是 AMD、Apple 或 Project
-    Falcon 官方发布，必须先经过本机重启验证才能称为可用版本。
+    Falcon 官方发布；本版本已经在上面的精确硬件配置上通过正常重启验证。
 #>
 
 [CmdletBinding()]
@@ -92,9 +92,10 @@ $script:SoftwarePayload = [ordered]@{
     'VC22RTx64\VC_redist.x64.exe' = '1AD7988C17663CC742B01BEF1A6DF2ED1741173009579AD50A94434E54F56073'
 }
 
-$script:LogPath = Join-Path $PSScriptRoot ("AMD5600M-Falcon2671-Candidate-{0}.log" -f (Get-Date -Format 'yyyyMMdd-HHmmss'))
+$script:LogPath = Join-Path $PSScriptRoot ("AMD5600M-Falcon2671-{0}.log" -f (Get-Date -Format 'yyyyMMdd-HHmmss'))
 $script:RollbackStatePath = Join-Path $PSScriptRoot 'ROLLBACK-STATE-2671.json'
 $script:SecurityStatePath = Join-Path $PSScriptRoot 'SECURITY-STATE-2671.json'
+$script:ValidationStatePath = Join-Path $PSScriptRoot 'VALIDATION-STATE-2671.json'
 $script:TranscriptStarted = $false
 
 function Write-Step {
@@ -183,25 +184,25 @@ function Test-CandidatePackage {
 
     $resolvedRoot = [IO.Path]::GetFullPath($Root)
     if (-not (Test-Path -LiteralPath $resolvedRoot -PathType Container)) {
-        throw "候选驱动目录不存在：$resolvedRoot"
+        throw "Falcon 26.7.1 驱动目录不存在：$resolvedRoot"
     }
 
     $infPath = Join-Path $resolvedRoot $script:Expected.InfName
     $catPath = Join-Path $resolvedRoot $script:Expected.CatName
     $kernelPath = Join-Path $resolvedRoot "$($script:Expected.PayloadDirectory)\amdkmdag.sys"
     foreach ($required in @($infPath,$catPath,$kernelPath)) {
-        if (-not (Test-Path -LiteralPath $required -PathType Leaf)) { throw "候选包缺少文件：$required" }
+        if (-not (Test-Path -LiteralPath $required -PathType Leaf)) { throw "Falcon 26.7.1 包缺少文件：$required" }
     }
 
     $files = @(Get-ChildItem -LiteralPath $resolvedRoot -Recurse -File)
     if ($files.Count -ne $script:Expected.FileCount) {
-        throw "候选包文件数异常：实际 $($files.Count)，预期 $($script:Expected.FileCount)。"
+        throw "Falcon 26.7.1 包文件数异常：实际 $($files.Count)，预期 $($script:Expected.FileCount)。"
     }
 
     $infHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $infPath).Hash
     $catHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $catPath).Hash
     $kernelHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $kernelPath).Hash
-    if ($infHash -ne $script:Expected.InfSHA256) { throw '候选 INF 哈希不匹配，拒绝部署。' }
+    if ($infHash -ne $script:Expected.InfSHA256) { throw 'Falcon 26.7.1 INF 哈希不匹配，拒绝部署。' }
     if ($catHash -ne $script:Expected.CatSHA256) { throw '官方 26.7.1 CAT 哈希不匹配，拒绝部署。' }
     if ($kernelHash -ne $script:Expected.KernelSHA256) { throw '兼容内核哈希不匹配，拒绝部署。' }
 
@@ -221,12 +222,12 @@ function Test-CandidatePackage {
 
     $infText = Read-AnsiText -Path $infPath
     if (-not (Test-CandidateInfText -Text $infText -TargetHardwareId $TargetHardwareId)) {
-        throw '候选 INF 的 5600M、Falcon、服务名或 amdgcf.dat 规则未通过审计。'
+        throw 'Falcon 26.7.1 INF 的 5600M、Falcon、服务名或 amdgcf.dat 规则未通过审计。'
     }
     if ([regex]::Matches($infText,'(?m)^\s*\[[^\]]+\]\s*$').Count -ne 143) {
-        throw '候选 INF 段数量异常。'
+        throw 'Falcon 26.7.1 INF 段数量异常。'
     }
-    if ($infText -match '(?m)^(<<<<<<<|=======|>>>>>>>)') { throw '候选 INF 含有未解决的合并标记。' }
+    if ($infText -match '(?m)^(<<<<<<<|=======|>>>>>>>)') { throw 'Falcon 26.7.1 INF 含有未解决的合并标记。' }
 
     foreach ($relativePath in $script:CriticalFiles.Keys) {
         $path = Join-Path $resolvedRoot $relativePath
@@ -365,15 +366,15 @@ function Get-AMDSoftwareInfo {
 function Assert-PostInstallReboot {
     param([Parameter(Mandatory)][string]$CurrentInf)
     if (-not (Test-Path -LiteralPath $script:RollbackStatePath -PathType Leaf)) {
-        throw '缺少安装状态文件，无法证明候选包已经经历正常重启。'
+        throw '缺少安装状态文件，无法证明 Falcon 26.7.1 已经经历正常重启。'
     }
     $state = Get-Content -Raw -LiteralPath $script:RollbackStatePath | ConvertFrom-Json
     if ([string]$state.CandidateInfPath -ine $CurrentInf) {
-        throw "安装状态记录的候选 INF 与当前不一致：$($state.CandidateInfPath) / $CurrentInf"
+        throw "安装状态记录的 Falcon INF 与当前不一致：$($state.CandidateInfPath) / $CurrentInf"
     }
     $boot = Get-BootIdentity
     if ($null -eq $state.PSObject.Properties['InstallBootId']) {
-        throw '安装状态文件缺少 InstallBootId，无法证明候选包已经经历正常重启。'
+        throw '安装状态文件缺少 InstallBootId，无法证明驱动已经经历正常重启。'
     }
     if ([int64]$state.InstallBootId -eq $boot.BootId) {
         throw "尚未完成安装后的正常重启：当前仍是安装时 BootId=$($boot.BootId)。"
@@ -416,8 +417,8 @@ function Invoke-PrepareInstallation {
     if ($after.Enabled -ne 0) { throw 'Memory Integrity 配置未能改为 0。可能存在组织策略，请不要继续安装。' }
 
     Write-Host '已为下一次启动临时关闭 Memory Integrity 配置；当前正在运行的 HVCI 要到重启后才会停止。' -ForegroundColor Green
-    Write-Host '下一步：重启到 Windows 高级启动，选择“启动设置”中的 7/F7，然后运行 INSTALL-CANDIDATE.cmd。'
-    Write-Host '候选包成功绑定后，脚本会在下一次正常重启前自动恢复原 Memory Integrity 配置。'
+    Write-Host '下一步：回到 GUI 点击“进入高级启动”，在 Windows 启动设置中选择 7/F7；进入 Windows 后重新打开同一个 GUI。'
+    Write-Host 'Falcon 26.7.1 成功绑定后，安装器会在下一次正常重启前自动恢复原 Memory Integrity 配置。'
 }
 
 function Restore-MemoryIntegritySetting {
@@ -591,7 +592,7 @@ function Get-RollbackInf {
 function Remove-VerifiedCandidatePackage {
     param([Parameter(Mandatory)][string]$PublishedInf,[Parameter(Mandatory)][string]$TargetHardwareId)
     if (-not (Test-PublishedInfIdentity -PublishedInf $PublishedInf -TargetHardwareId $TargetHardwareId -Kind Candidate2671)) {
-        Write-Warning "包 $PublishedInf 未通过 26.7.1 候选包精确身份校验，保留不删除。"
+        Write-Warning "包 $PublishedInf 未通过 Falcon 26.7.1 精确身份校验，保留不删除。"
         return
     }
     Invoke-NativeCommand -FilePath 'pnputil.exe' -ArgumentList @('/delete-driver',$PublishedInf,'/force') -SuccessExitCodes @(0,259,3010) | Out-Null
@@ -603,8 +604,9 @@ function Invoke-SafeRollback {
     $before = Get-TargetDeviceInfo -TargetHardwareId $TargetHardwareId
     Write-Host "回退前：$($before.InfPath)，版本 $($before.DriverVersion)，ProblemCode=$($before.ProblemCode)"
     if (-not (Test-PublishedInfIdentity -PublishedInf $before.InfPath -TargetHardwareId $TargetHardwareId -Kind Candidate2671)) {
-        Write-Host '当前没有绑定 Falcon 26.7.1 候选包；未修改驱动。' -ForegroundColor Yellow
+        Write-Host '当前没有绑定 Falcon 26.7.1；未修改驱动。' -ForegroundColor Yellow
         Restore-MemoryIntegritySetting
+        if (Test-Path -LiteralPath $script:ValidationStatePath) { Remove-Item -LiteralPath $script:ValidationStatePath -Force }
         return
     }
     $failedInf = $before.InfPath
@@ -617,15 +619,17 @@ function Invoke-SafeRollback {
         if ($after.InfPath -ine $failedInf -and $after.ProblemCode -in @(0,14)) {
             Remove-VerifiedCandidatePackage -PublishedInf $failedInf -TargetHardwareId $TargetHardwareId
             Restore-MemoryIntegritySetting
+            if (Test-Path -LiteralPath $script:ValidationStatePath) { Remove-Item -LiteralPath $script:ValidationStatePath -Force }
             Write-Host "已恢复 $($after.InfPath)，ProblemCode=$($after.ProblemCode)。若为 14，请重启。" -ForegroundColor Green
             return
         }
     }
-    Write-Warning '未能重新绑定安装前驱动，将卸载候选包并让 Windows 重新枚举。'
+    Write-Warning '未能重新绑定安装前驱动，将卸载 Falcon 26.7.1 并让 Windows 重新枚举。'
     Invoke-NativeCommand -FilePath 'pnputil.exe' -ArgumentList @('/delete-driver',$failedInf,'/uninstall','/force') -SuccessExitCodes @(0,259,3010) | Out-Null
     Invoke-NativeCommand -FilePath 'pnputil.exe' -ArgumentList @('/scan-devices') -SuccessExitCodes @(0,3010) | Out-Null
     Restore-MemoryIntegritySetting
-    Write-Host '候选包已卸载；请重启。' -ForegroundColor Green
+    if (Test-Path -LiteralPath $script:ValidationStatePath) { Remove-Item -LiteralPath $script:ValidationStatePath -Force }
+    Write-Host 'Falcon 26.7.1 已卸载；请重启。' -ForegroundColor Green
 }
 
 function Invoke-AMDSoftwareInstallation {
@@ -739,16 +743,17 @@ function Invoke-CandidateDeployment {
     Write-Host ('当前 Code Integrity：0x{0:X8}' -f $ci.Options)
     if ($ci.TestSigningActive) { throw '检测到永久 testsigning。请关闭测试模式；此工具只接受 7/F7 一次性会话。' }
     if ($ci.KernelCodeIntegrityEnabled) { throw '当前仍在强制驱动签名。请从高级启动选择 7/F7 后再运行 -Deploy。' }
-    if ($ci.HvciActive) { throw 'HVCI/内存完整性仍在活动。请先运行 PREPARE-INSTALL.cmd，按提示重启到高级启动并选择 7/F7。尚未写入任何驱动。' }
+    if ($ci.HvciActive) { throw 'HVCI/内存完整性仍在活动。请回到 GUI 运行“准备安全设置”和“进入高级启动”，然后在启动设置选择 7/F7。尚未写入任何驱动。' }
 
     $before = Get-TargetDeviceInfo -TargetHardwareId $TargetHardwareId -IncludeKernelHash
     Write-Host "部署前：$($before.InfPath)，版本 $($before.DriverVersion)，ProblemCode=$($before.ProblemCode)"
     if ($before.ProblemCode -ne 0) { throw "部署前设备已有 ProblemCode=$($before.ProblemCode)，拒绝覆盖。" }
     if (Test-PublishedInfIdentity -PublishedInf $before.InfPath -TargetHardwareId $TargetHardwareId -Kind Candidate2671) {
-        throw '当前已经绑定同一个 26.7.1 候选包；请重启后运行 -Verify，或先运行 -Rollback。'
+        throw '当前已经绑定同一个 Falcon 26.7.1；请正常重启后在 GUI 中继续验证，或使用高级恢复中的回退。'
     }
 
     $installBoot = Get-BootIdentity
+    if (Test-Path -LiteralPath $script:ValidationStatePath) { Remove-Item -LiteralPath $script:ValidationStatePath -Force }
     [ordered]@{
         CapturedAt       = (Get-Date).ToString('o')
         InstallBootId    = $installBoot.BootId
@@ -769,11 +774,11 @@ function Invoke-CandidateDeployment {
         $after = Get-TargetDeviceInfo -TargetHardwareId $TargetHardwareId -IncludeKernelHash
         Write-Host "部署后：$($after.InfPath)，服务 $($after.ServiceName)，ProblemCode=$($after.ProblemCode)"
         if (-not (Test-PublishedInfIdentity -PublishedInf $after.InfPath -TargetHardwareId $TargetHardwareId -Kind Candidate2671)) {
-            throw "系统没有绑定精确的 26.7.1 候选 INF：$($after.InfPath)"
+            throw "系统没有绑定精确的 Falcon 26.7.1 INF：$($after.InfPath)"
         }
         if ($after.KernelSHA256 -ne $script:Expected.KernelSHA256) { throw '当前服务没有指向已验证的兼容内核。' }
         if ($after.ServiceName -ine $script:Expected.CompatibleService) { throw "内核服务名不匹配：$($after.ServiceName)" }
-        if ($after.ProblemCode -notin @(0,14)) { throw "候选包即时启动失败，ProblemCode=$($after.ProblemCode)。" }
+        if ($after.ProblemCode -notin @(0,14)) { throw "Falcon 26.7.1 即时启动失败，ProblemCode=$($after.ProblemCode)。" }
         if (-not [string]::IsNullOrWhiteSpace($after.ClassKeyPath)) {
             Set-ItemProperty -LiteralPath $after.ClassKeyPath -Name DriverVersion -Value $script:Expected.SoftwareVersion
         }
@@ -783,7 +788,7 @@ function Invoke-CandidateDeployment {
         Restore-MemoryIntegritySetting -Quiet
     } catch {
         $failure = $_.Exception.Message
-        Write-Warning "候选部署未通过即时检查：$failure"
+        Write-Warning "Falcon 26.7.1 部署未通过即时检查：$failure"
         Restore-MemoryIntegritySetting -Quiet
         $failedInf = if ($null -ne $after) { $after.InfPath } else { (Get-TargetDeviceInfo -TargetHardwareId $TargetHardwareId).InfPath }
         $previousPath = Get-PublishedInfPath -PublishedInf $before.InfPath
@@ -794,14 +799,14 @@ function Invoke-CandidateDeployment {
             $rolledBack = Get-TargetDeviceInfo -TargetHardwareId $TargetHardwareId
             if ($rolledBack.InfPath -ine $failedInf -and $rolledBack.ProblemCode -in @(0,14)) {
                 if ($failedInf -match '(?i)^oem\d+\.inf$') { Remove-VerifiedCandidatePackage -PublishedInf $failedInf -TargetHardwareId $TargetHardwareId }
-                throw "26.7.1 候选即时测试失败，已恢复 $($rolledBack.InfPath)。原始错误：$failure"
+                throw "Falcon 26.7.1 即时测试失败，已恢复 $($rolledBack.InfPath)。原始错误：$failure"
             }
         }
-        throw "26.7.1 候选安装失败；请运行 -Rollback。原始错误：$failure"
+        throw "Falcon 26.7.1 安装失败；请在 GUI 的高级恢复控制中执行回退。原始错误：$failure"
     }
 
     if ($after.ProblemCode -eq 14 -or $rebootRequired) { Write-Warning 'Code 14 表示等待重启，不代表最终兼容性已经通过。' }
-    Write-Host '候选包已绑定。请重启 Windows，然后立即运行本脚本 -Verify；验证前不要启动游戏。' -ForegroundColor Green
+    Write-Host 'Falcon 26.7.1 已绑定。请回到 GUI 点击“正常重启”；重启后重新打开 GUI 完成最终验证，验证前不要启动游戏。' -ForegroundColor Green
 }
 
 function Invoke-CandidateVerification {
@@ -811,17 +816,17 @@ function Invoke-CandidateVerification {
     $isCandidate = Test-PublishedInfIdentity -PublishedInf $current.InfPath -TargetHardwareId $TargetHardwareId -Kind Candidate2671
     if (-not $isCandidate) {
         if ($current.ProblemCode -eq 0) {
-            Write-Host "设备正常，但没有绑定 26.7.1 候选包；当前 INF：$($current.InfPath)。" -ForegroundColor Yellow
+            Write-Host "设备正常，但没有绑定 Falcon 26.7.1；当前 INF：$($current.InfPath)。" -ForegroundColor Yellow
             return
         }
-        throw "设备未绑定候选包且状态异常，ProblemCode=$($current.ProblemCode)。"
+        throw "设备未绑定 Falcon 26.7.1 且状态异常，ProblemCode=$($current.ProblemCode)。"
     }
     $boot = Assert-PostInstallReboot -CurrentInf $current.InfPath
     Write-Host "已确认发生安装后的新启动：安装 BootId=$($boot.InstallBootId)，当前 BootId=$($boot.BootId)"
-    if ($current.ProblemCode -ne 0) { throw "26.7.1 候选重启后 ProblemCode=$($current.ProblemCode)。请立即运行 -Rollback。" }
+    if ($current.ProblemCode -ne 0) { throw "Falcon 26.7.1 重启后 ProblemCode=$($current.ProblemCode)。请立即使用 GUI 高级恢复中的回退。" }
     if ($current.ServiceName -ine $script:Expected.CompatibleService) { throw "重启后服务名不匹配：$($current.ServiceName)" }
     if ($current.KernelVersion -ne $script:Expected.KernelVersion -or $current.KernelSHA256 -ne $script:Expected.KernelSHA256) {
-        throw '设备已启动，但当前内核版本或哈希不符合候选包。'
+        throw '设备已启动，但当前内核版本或哈希不符合 Falcon 26.7.1。'
     }
     if ($current.DriverVersion -ne $script:Expected.SoftwareVersion) {
         Write-Warning "设备正常，但显示版本不是 $($script:Expected.SoftwareVersion)：当前 $($current.DriverVersion)。"
@@ -840,7 +845,23 @@ function Invoke-CandidateVerification {
     if ($software.ExecutableSignature -ne 'Valid' -or $software.ExecutableVersion -notmatch [regex]::Escape($script:Expected.AppCNVersion)) {
         throw "AMD Software MSI 已注册，但 RadeonSoftware.exe 不是 $($script:Expected.AppCNVersion) 有效签名文件：$($software.ExecutableVersion) / $($software.ExecutableSignature)。"
     }
-    Write-Host 'Falcon 26.7.1 候选已通过本机重启验证：ProblemCode=0。' -ForegroundColor Green
+    [ordered]@{
+        SchemaVersion       = 1
+        ValidatedAt         = (Get-Date).ToString('o')
+        HardwareId          = $TargetHardwareId
+        InstallBootId       = $boot.InstallBootId
+        VerifiedBootId      = $boot.BootId
+        InfPath             = $current.InfPath
+        DriverVersion       = $current.DriverVersion
+        ProblemCode         = $current.ProblemCode
+        KernelSHA256        = $current.KernelSHA256
+        CodeIntegrity       = ('0x{0:X8}' -f $ci.Options)
+        HvciActive          = $ci.HvciActive
+        AppProductVersion   = $software.ProductVersion
+        AppExecutableVersion = $software.ExecutableVersion
+        AppSignature        = $software.ExecutableSignature
+    } | ConvertTo-Json | Set-Content -LiteralPath $script:ValidationStatePath -Encoding UTF8
+    Write-Host 'Falcon 26.7.1 已通过本机重启验证：ProblemCode=0。GUI 已保存完成状态。' -ForegroundColor Green
 }
 
 function Invoke-Main {
@@ -877,11 +898,11 @@ function Invoke-Main {
             return
         }
 
-        Write-Step -Number 1 -Message '静态验证 Falcon 26.7.1 候选包'
+        Write-Step -Number 1 -Message '静态验证 Falcon 26.7.1 安装包'
         $package = Test-CandidatePackage -Root $DriverRoot -TargetHardwareId $HardwareId
         $package | Format-List
         Write-Warning '官方 CAT 本身签名有效，但修改 INF/内核后目录哈希关系已失效；部署仍必须使用 7/F7 一次性会话。'
-        Write-Host '候选包静态验证通过；系统驱动尚未改动。' -ForegroundColor Green
+        Write-Host 'Falcon 26.7.1 安装包静态验证通过；系统驱动尚未改动。' -ForegroundColor Green
 
         if ($InstallSoftware -and -not $Deploy) {
             Write-Step -Number 2 -Message '安装 AMD Software 26.7.1'
@@ -889,11 +910,11 @@ function Invoke-Main {
             return
         }
         if (-not $Deploy) {
-            Write-Host '如要实机测试：先运行 PREPARE-INSTALL.cmd，再按提示重启到高级启动 7/F7，然后运行 INSTALL-CANDIDATE.cmd。'
+            Write-Host '下一步请回到 GUI，继续点击醒目的“推荐下一步”大按钮。'
             return
         }
 
-        Write-Step -Number 2 -Message '部署候选包并记录安装前 OEM INF'
+        Write-Step -Number 2 -Message '部署 Falcon 26.7.1 并记录安装前 OEM INF'
         Invoke-CandidateDeployment -Package $package -TargetHardwareId $HardwareId
         if ($InstallSoftware) {
             Write-Step -Number 3 -Message '安装 AMD Software 26.7.1'

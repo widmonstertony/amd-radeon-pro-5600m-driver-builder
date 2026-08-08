@@ -12,10 +12,10 @@ The public GitHub toolkit is not the recovery kit. Before wiping Windows, use th
 After reinstalling Windows:
 
 1. Copy the complete personal kit to a local NTFS folder.
-2. Open `START-GUI.cmd` and click **Validate kit**.
-3. Click **Prepare security**, restart through Advanced Startup and choose 7/F7.
-4. Reopen the GUI and click **Install driver + AMD Software**.
-5. Perform a normal restart and click **Verify after reboot**.
+2. Open `START-GUI.cmd`. The wizard recognizes the complete kit and recommends **Validate kit**.
+3. From this point, use only the large recommended-next-step button. It advances through validation, security preparation and Advanced Startup; choose 7/F7 when Windows asks.
+4. Reopen the GUI after the F7 boot and use the same large button to install the driver and AMD Software, then restart normally.
+5. Reopen the GUI once more and use the same button for final verification.
 
 No network, Git, WDK, test certificate, complete bananakid package or separate AMD Software download is required at reinstall time. Do not upload the personal kit publicly; it contains AMD files governed by AMD's EULA.
 
@@ -31,9 +31,9 @@ No network, Git, WDK, test certificate, complete bananakid package or separate A
 重装 Windows 后：
 
 1. 把完整个人离线包复制到本机 NTFS 目录；
-2. 打开 `START-GUI.cmd`，点击“验证安装包”；
-3. 点击“准备安全设置”，通过高级启动重启并选择 7/F7；
-4. 重新打开 GUI，点击“一键安装驱动 + AMD Software”；
-5. 正常重启，再点击“重启后验证”。
+2. 打开 `START-GUI.cmd`，向导会识别完整离线包并推荐“验证安装包”；
+3. 从这里开始只使用醒目的“推荐下一步”大按钮。它会依次完成验证、安全准备和高级启动；Windows 提示时选择 7/F7；
+4. F7 启动后重新打开 GUI，使用同一个大按钮安装驱动和 AMD Software，然后正常重启；
+5. 再次打开 GUI，仍使用同一个大按钮完成最终验证。
 
 重装时不需要网络、Git、WDK、测试证书、完整 bananakid 包或单独下载 AMD Software。个人离线包含有受 AMD EULA 约束的文件，请勿公开上传。

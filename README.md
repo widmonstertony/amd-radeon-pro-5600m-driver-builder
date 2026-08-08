@@ -29,14 +29,15 @@ Download the source-toolkit ZIP from [GitHub Releases](https://github.com/widmon
 START-GUI.cmd
 ```
 
-The GUI keeps errors visible and writes detailed logs. Windows security requires two restarts, so no responsible installer can reduce the whole process to one uninterrupted click.
+The GUI keeps errors visible, writes detailed logs and persists progress across restarts. Windows security requires two restarts, but the normal workflow now has only one large **Recommended next step** button. The GUI determines whether the next action is build, validate, prepare, open Advanced Startup, install, restart or verify. No PowerShell script needs to be opened manually.
 
-1. Select the exact official AMD 26.7.1 installer and the compatible AMD-signed `amdkmdag.sys`.
-2. Accept the AMD EULA and click **Build personal offline kit**. The builder verifies exact hashes and creates all 188 driver files plus the toolkit.
-3. Click **Prepare security**, then **Advanced startup**. In Windows Startup Settings choose `7` or `F7` (disable driver signature enforcement for this boot only).
-4. Reopen `START-GUI.cmd` and click **Install driver + AMD Software**.
-5. Perform one **normal** Windows restart. Do not choose F7 this time.
-6. Click **Verify after reboot**. Success requires the driver, service, kernel, HVCI state and AMD Software version to all match.
+1. For the first build, select the exact official AMD 26.7.1 installer and compatible AMD-signed `amdkmdag.sys`, accept the AMD EULA, then press the large button.
+2. Keep pressing that same large button as its label advances through **Build → Validate → Prepare → F7**.
+3. In Windows Startup Settings choose `7` or `F7` (disable driver signature enforcement for this boot only), then reopen `START-GUI.cmd`.
+4. Press the large button to install the driver and AMD Software; press it again when it changes to **Restart normally**.
+5. After the normal restart, reopen `START-GUI.cmd` and press the large **Verify** button. Success requires the driver, service, kernel, HVCI state and AMD Software version to all match.
+
+Manual task buttons remain hidden under **Advanced recovery controls** and are not needed in the normal flow.
 
 The detailed illustrated control flow is in [GUI-GUIDE.md](docs/GUI-GUIDE.md). Reinstallation steps are in [REINSTALL.md](docs/REINSTALL.md).
 
