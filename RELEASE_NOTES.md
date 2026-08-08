@@ -1,5 +1,12 @@
 # Falcon 26.7.1 Toolkit release notes
 
+## v26.7.1-toolkit.2
+
+- Detects a complete private offline package and hides every source/build input, starting directly at the six-stage installer.
+- Defaults language to the Windows UI language and theme to the Windows app light/dark setting, with remembered English/Chinese and Light/Dark overrides.
+- Links the original AMD 26.7.1 release/download page for provenance.
+- Keeps the public GitHub asset source-only; a locally built private full package remains self-contained and requires no network or additional download.
+
 ## v26.7.1-toolkit.1
 
 - Adds an exact-hash local builder for a complete personal AMD Software 26.7.1 offline kit.

@@ -11,11 +11,17 @@ You need these two files only for the first local build:
 
 The tool does not fetch a mystery driver, certificate or kernel. It rejects every unexpected hash.
 
+The AMD 26.7.1 release page is linked from the GUI for provenance: <https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-7-1.html>. A complete personal kit does not use that link during installation; all required payload is already local.
+
 ## The one-button wizard
 
 The large card on the left is the normal workflow. It displays one recommended action, a seven-stage progress line and a plain-language explanation. Complete the requested file selection during the first stage, then use only that large button. The wizard reads saved security, rollback and validation state when reopened after a restart, so it resumes at the correct stage instead of starting over.
 
 The smaller manual buttons are collapsed under **Advanced recovery controls**. They are for troubleshooting only.
+
+Language follows the Windows UI language by default; theme follows the Windows app light/dark setting. Header controls cycle **System → English → Chinese** and **System → Light → Dark**. Overrides are remembered, and System theme mode notices changes while the GUI remains open.
+
+When `KIT-MANIFEST.json` and the exact full payload are present beside the GUI, a green **Complete offline package detected** banner replaces all source-file controls. The seven-stage builder becomes a six-stage installer: **Validate → Prepare → F7 → Install → Restart → Verify**. No picker, original installer or download is used in this mode.
 
 ## A. Build once
 

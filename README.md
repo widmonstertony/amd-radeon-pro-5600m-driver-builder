@@ -21,6 +21,10 @@ The public GitHub release contains **tooling only**. AMD's EULA does not permit 
 
 AMD EULA: <https://www.amd.com/en/legal/eula/amd-software-eula.html>
 
+Official AMD 26.7.1 release and download page: <https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-7-1.html>
+
+When launched from a complete personal kit, the GUI automatically switches to **full offline installer mode**: source-file fields and the build stage disappear, and the workflow starts directly at Validate. The modified driver payload, AMD Software and GUI are already inside that private kit, so installation and later Windows reinstalls require no network connection or additional download. The original 986 MB AMD installer is not retained in the finished kit.
+
 ## GUI quick start
 
 Download the source-toolkit ZIP from [GitHub Releases](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases), extract it, then double-click:
@@ -29,7 +33,7 @@ Download the source-toolkit ZIP from [GitHub Releases](https://github.com/widmon
 START-GUI.cmd
 ```
 
-The GUI keeps errors visible, writes detailed logs and persists progress across restarts. Windows security requires two restarts, but the normal workflow now has only one large **Recommended next step** button. The GUI determines whether the next action is build, validate, prepare, open Advanced Startup, install, restart or verify. No PowerShell script needs to be opened manually.
+The GUI keeps errors visible, writes detailed logs and persists progress across restarts. Language defaults to the Windows UI language; theme defaults to the Windows app light/dark setting and follows changes while open. Header controls allow System/English/Chinese and System/Light/Dark overrides, which are remembered. Windows security requires two restarts, but the normal workflow has only one large **Recommended next step** button. No PowerShell script needs to be opened manually.
 
 1. For the first build, select the exact official AMD 26.7.1 installer and compatible AMD-signed `amdkmdag.sys`, accept the AMD EULA, then press the large button.
 2. Keep pressing that same large button as its label advances through **Build → Validate → Prepare → F7**.
