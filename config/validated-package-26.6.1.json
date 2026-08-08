@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "toolkitRelease": "v26.6.1-toolkit.2",
+  "validatedAt": "2026-08-07",
+  "machine": "Apple MacBookPro16,4",
+  "hardwareId": "PCI\\VEN_1002&DEV_7360&SUBSYS_021E106B&REV_41",
+  "falconCommit": "baaa80babb28dd2ac4d90e84796429e9d4ec2cdb",
+  "inf": {
+    "name": "u0201163.inf",
+    "sha256": "44EA13368E6BC1530864DF6EF7A2D061FBEBE391B9756F1E0B638838E9B8218D"
+  },
+  "catalog": {
+    "name": "u0201163.cat",
+    "sha256": "E287AAC386AA4DC3684DB14AB76D94811CC32381B969FF2629618B4AB8A422E1",
+    "signerThumbprint": "A87A53CCAB1B99C0DFC927BFD2A8D189583A0B0B",
+    "trustedByWindows": false
+  },
+  "kernel": {
+    "version": "30.0.21030.1003",
+    "sha256": "B4D8F52B89FE585438E3FFE011770524D93015C130E102E2C020CAAF4489B8FF",
+    "embeddedSignature": "Valid AMD signature"
+  },
+  "displayVersion": "32.0.21043.12001",
+  "postRebootProblemCode": 0,
+  "hvciRuntimeValidated": true,
+  "antiCheatCertified": false
+}

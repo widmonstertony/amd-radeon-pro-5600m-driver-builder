@@ -2,6 +2,10 @@
 *.log
 *.dmp
 ROLLBACK-STATE.json
+ROLLBACK-STATE-2671.json
+SECURITY-STATE-2671.json
+VALIDATION-STATE-2671.json
+AMDSoftware-MSI-Logs/
 state/
 reports/
 

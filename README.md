@@ -1,150 +1,99 @@
-# AMD Radeon Pro 5600M Falcon 26.6.1 Toolkit
+# AMD Radeon Pro 5600M Falcon 26.7.1 Toolkit
 
 [中文说明](README.zh-CN.md) | English
 
-A bilingual GUI and PowerShell toolkit that builds and installs the validated AMD Software 26.6.1 package for the Radeon Pro 5600M in the Intel `MacBookPro16,4` running Windows through Boot Camp.
+A bilingual WPF GUI and PowerShell toolkit for building and installing a personal AMD Software 26.7.1 offline kit on the validated Intel Boot Camp profile below:
 
-The final ready kit contains one driver package only:
+- Apple `MacBookPro16,4`
+- AMD Radeon Pro 5600M
+- `PCI\VEN_1002&DEV_7360&SUBSYS_021E106B&REV_41`
 
-- AMD Software 26.6.1 user-mode components (`32.0.21043.12001`);
-- Project Falcon's dedicated Radeon Pro 5600M INF/CAT;
-- the AMD-compatible `amdkmdag.sys` `30.0.21030.1003` kernel carried by Project Falcon.
+The installer refuses unsupported hardware. “Any MacBook” is not a support claim: other Apple AMD GPU profiles need their own tested INF delta and reboot evidence.
 
-It does **not** include or require a complete bananakid rollback package.
+## What the personal kit contains
 
-> This is an independent community project, not an AMD, Apple, or Project Falcon product. The modified package is not WHQL-certified. Anti-cheat compatibility is not certified or guaranteed.
+- AMD Software 26.7.1 user-mode payload (`32.0.21045.1000`);
+- the audited Falcon Navi configuration for Apple hardware;
+- the AMD-signed compatible `amdkmdag.sys` `30.0.21030.1003`;
+- the GUI, installer, rollback engine, bilingual guides and a complete SHA-256 manifest.
 
-## Download and clean-Windows workflow
+The public GitHub release contains **tooling only**. AMD's EULA does not permit this project to republish the full AMD package or modified AMD files. The GUI therefore builds the full package locally from files the user already lawfully holds. Once built, that **personal offline kit is self-contained** and can be saved for a future Windows reinstall without additional driver downloads.
 
-Download the latest small toolkit ZIP from [GitHub Releases](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases), extract it, and double-click:
+AMD EULA: <https://www.amd.com/en/legal/eula/amd-software-eula.html>
+
+## GUI quick start
+
+Download the source-toolkit ZIP from [GitHub Releases](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases), extract it, then double-click:
 
 ```text
 START-GUI.cmd
 ```
 
-The application provides buttons for:
+The GUI keeps errors visible, writes detailed logs and persists progress across restarts. Windows security requires two restarts, but the normal workflow now has only one large **Recommended next step** button. The GUI determines whether the next action is build, validate, prepare, open Advanced Startup, install, restart or verify. No PowerShell script needs to be opened manually.
 
-1. downloading AMD 26.6.1 and the audited Project Falcon commit;
-2. verifying exact hashes and building a single ready package;
-3. restarting to Windows Advanced Startup;
-4. installing the driver and AMD Software together;
-5. reboot verification, security audit, and uninstall/recovery.
+1. For the first build, select the exact official AMD 26.7.1 installer and compatible AMD-signed `amdkmdag.sys`, accept the AMD EULA, then press the large button.
+2. Keep pressing that same large button as its label advances through **Build → Validate → Prepare → F7**.
+3. In Windows Startup Settings choose `7` or `F7` (disable driver signature enforcement for this boot only), then reopen `START-GUI.cmd`.
+4. Press the large button to install the driver and AMD Software; press it again when it changes to **Restart normally**.
+5. After the normal restart, reopen `START-GUI.cmd` and press the large **Verify** button. Success requires the driver, service, kernel, HVCI state and AMD Software version to all match.
 
-This is reusable after a clean Windows installation. The default ready-package directory is:
+Manual task buttons remain hidden under **Advanced recovery controls** and are not needed in the normal flow.
 
-```text
-%USERPROFILE%\Downloads\AMD5600M-Falcon-26.6.1\AMD5600M-Falcon-26.6.1-Ready
-```
+The detailed illustrated control flow is in [GUI-GUIDE.md](docs/GUI-GUIDE.md). Reinstallation steps are in [REINSTALL.md](docs/REINSTALL.md).
 
-Copy that generated directory to external storage if you want a fully offline reinstall kit.
+## Security model
 
-## Why the public Release is small
+- Does not enable permanent `testsigning` or `nointegritychecks`.
+- Uses Windows Advanced Startup option 7/F7 only for the first modified-INF binding.
+- Records and restores the original Memory Integrity configuration.
+- Requires a later normal boot; verification rejects the installation boot's `BootId`.
+- Requires `ProblemCode=0`, the exact compatible service and exact running-kernel SHA-256.
+- Verifies fixed SHA-256 values and valid embedded signatures for critical AMD binaries and the direct MSI payload.
+- Keeps the previous OEM INF name for rollback when it remains in Driver Store.
 
-bananakid's reported 454 MB file is a 7z archive. The verified local copy is 476,568,019 bytes compressed but 1.74 GiB after extraction. The earlier version of this toolkit produced about 3.33 GiB because it duplicated two complete driver trees: Falcon plus a bananakid rollback package.
+Modified INF/catalog relationships are not WHQL trusted. Core Isolation/Memory Integrity may run after installation on the validated machine, but this project does not certify anti-cheat compatibility. Kernel anti-cheat policies can change independently; read [SECURITY-AND-ANTICHEAT.md](docs/SECURITY-AND-ANTICHEAT.md).
 
-This version outputs only the Falcon package. During preparation it downloads the official AMD installer and Project Falcon, extracts only the required display payload and 13 MB compressed compatible kernel, and can delete temporary sources after a successful build.
+## Exact expected values
 
-The public GitHub Release still contains no AMD driver binaries, modified AMD binaries, private keys, or third-party certificates. AMD binaries are downloaded directly from AMD after the user explicitly accepts AMD's EULA and are assembled locally.
-
-## Installation sequence
-
-### 1. Download and build
-
-Open `START-GUI.cmd`, check the AMD EULA box, then click **Download + Build**. The application verifies:
-
-- official AMD installer SHA-256;
-- official `u0201163.inf`, CAT, and current kernel hashes;
-- Project Falcon's exact commit INF/CAT hashes;
-- compatible kernel version, AMD embedded signature, and SHA-256;
-- final file count and every critical output hash.
-
-### 2. Enter the one-time F7 boot
-
-Click **Advanced startup**, then choose:
-
-```text
-Troubleshoot → Advanced options → Startup Settings → Restart
-Press 7 or F7: Disable driver signature enforcement
-```
-
-This one-time boot is required because the package catalog is not Microsoft/WHQL trusted. The toolkit does not enable permanent `testsigning` or `nointegritychecks`.
-
-### 3. Install driver and AMD Software
-
-After returning to Windows, reopen `START-GUI.cmd` and click **Install driver + AMD Software**. The installer:
-
-- refuses permanent test-signing mode;
-- confirms the current one-time signing policy;
-- adds and force-binds the exact Radeon Pro 5600M hardware ID;
-- verifies the service, kernel hash, and immediate device status;
-- launches AMD's signed `ccc2_install.exe`;
-- records the previously bound INF for recovery without bundling a second driver.
-
-### 4. Reboot and verify
-
-Reboot normally, reopen the GUI, and click **Verify after reboot**. Success requires:
-
-- `ProblemCode=0`;
-- service name beginning with `amduw23g-201163-`;
-- kernel version `30.0.21030.1003`;
-- kernel SHA-256 `B4D8F52B89FE585438E3FFE011770524D93015C130E102E2C020CAAF4489B8FF`.
-
-## Recovery without a bundled old package
-
-The installer records the INF that was bound before deployment. **Uninstall Falcon** first attempts to bind that existing Driver Store package. If it no longer exists, it removes Falcon and asks Windows to rescan; Windows then selects another available driver or Microsoft Basic Display Adapter.
-
-This recovery is smaller and avoids carrying an additional 1.7 GiB driver tree. It is not a promise that Windows will have an older AMD package available after a completely clean install.
-
-## Verified result
-
-Validated on 2026-08-07:
-
-| Item | Result |
+| Item | Expected value |
 |---|---|
-| Computer | Apple `MacBookPro16,4` |
-| Hardware ID | `PCI\VEN_1002&DEV_7360&SUBSYS_021E106B&REV_41` |
-| Device after reboot | `ProblemCode=0` |
-| Display version | `32.0.21043.12001` |
-| Kernel version | `30.0.21030.1003` |
-| HVCI | Observed active with `ProblemCode=0` on this machine |
-| Game test | Forza Horizon 6 reported working normally |
-| Anti-cheat certification | None |
+| Display version | `32.0.21045.1000` |
+| Compatible kernel version | `30.0.21030.1003` |
+| Compatible kernel SHA-256 | `B4D8F52B89FE585438E3FFE011770524D93015C130E102E2C020CAAF4489B8FF` |
+| Built INF SHA-256 | `68CBB19122CFD3B00E7C81AAC98710E77EF3155925A4996179D46AB29444069C` |
+| Official CAT SHA-256 | `D5BD01E8354B01D00C0BB62C176237220C07B53E74B053ED98DBE711F607D795` |
+| AMD Settings MSI version | `2026.0713.1703.2068` |
+| Supported hardware ID | `PCI\VEN_1002&DEV_7360&SUBSYS_021E106B&REV_41` |
 
-Read [Security and anti-cheat notes](docs/SECURITY-AND-ANTICHEAT.md) before relying on HVCI or an online anti-cheat product.
+## Command line
 
-## Command-line alternatives
-
-Automatic local preparation:
+Build the complete personal offline kit:
 
 ```powershell
-.\scripts\Prepare-AMD5600MSlimKit.ps1 `
-  -AcceptAmdEula -DownloadMissing
+.\scripts\Build-AMD5600MFalcon2671OfflineKit.ps1 `
+  -OfficialInstallerPath 'D:\Sources\whql-amd-software-adrenalin-edition-26.7.1-win11-a.exe' `
+  -CompatibleKernelPath 'D:\Sources\amdkmdag.sys' `
+  -OutputRoot 'D:\AMD5600M-Falcon-26.7.1-OfflineKit' `
+  -AcceptAmdEula
 ```
 
-Install driver and AMD Software after the F7 boot:
+Prepare, install after F7, then verify after a normal restart:
 
 ```powershell
-.\Install-AMD5600MFalcon2661.ps1 `
-  -DriverRoot '.\AMD5600M-Falcon-26.6.1-Ready\Falcon_Driver_26.6.1' `
-  -Deploy -InstallSoftware
+.\Install-AMD5600MFalcon2671.ps1 -DriverRoot '.\Falcon_Driver_26.7.1' -Prepare
+.\Install-AMD5600MFalcon2671.ps1 -DriverRoot '.\Falcon_Driver_26.7.1' -Deploy -InstallSoftware
+.\Install-AMD5600MFalcon2671.ps1 -DriverRoot '.\Falcon_Driver_26.7.1' -Verify
 ```
 
-Verify after reboot:
+Rollback or explicitly restore the recorded Memory Integrity configuration:
 
 ```powershell
-.\Install-AMD5600MFalcon2661.ps1 -Verify
+.\Install-AMD5600MFalcon2671.ps1 -Rollback
+.\Install-AMD5600MFalcon2671.ps1 -RestoreSecurity
 ```
 
-## Main files
+## Project status
 
-- `START-GUI.cmd` / `START.cmd` — bilingual graphical application.
-- `scripts/AMD5600M-GUI.ps1` — WPF GUI.
-- `scripts/Prepare-AMD5600MSlimKit.ps1` — direct downloads, extraction, and one-package build.
-- `scripts/Build-AMD5600MFalconPackage.ps1` — reproducible fixed-hash assembler.
-- `Install-AMD5600MFalcon2661.ps1` — install, AMD Software, verification, and recovery engine.
-- `scripts/Test-AMD5600MSecurity.ps1` — read-only security audit.
-- `docs/REINSTALL.md` — clean-install and offline reuse guide.
+Validated on 2026-08-08 after normal restarts. The recorded result is `BootId 276 → 278`, `ProblemCode=0`, HVCI active (`Code Integrity 0x0000F401`), the exact compatible running kernel, AMD Settings MSI `2026.0713.1703.2068`, and a valid-signed `RadeonSoftware.exe 25.10.45.01`. The GUI launch test remained running with no matching Application crash event. See `config/validated-package.json` for the machine-readable evidence.
 
-## License scope
-
-The MIT license applies only to original scripts and documentation in this repository. AMD, Apple, and Project Falcon materials remain subject to their respective owners' terms. See [NOTICE.md](NOTICE.md).
+This is not an AMD, Apple, Microsoft or Project Falcon product. MIT covers only this repository's original scripts and documentation; upstream materials remain subject to their owners' terms. See [NOTICE.md](NOTICE.md).

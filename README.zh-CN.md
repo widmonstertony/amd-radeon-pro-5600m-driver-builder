@@ -1,150 +1,99 @@
-# AMD Radeon Pro 5600M Falcon 26.6.1 工具
+# AMD Radeon Pro 5600M Falcon 26.7.1 工具
 
 中文说明 | [English](README.md)
 
-这是一个中英双语 GUI 与 PowerShell 工具，用于在 Intel `MacBookPro16,4` 的 Boot Camp Windows 中，本机构建并安装已经实机验证的 Radeon Pro 5600M AMD Software 26.6.1。
+这是一个中英双语 WPF 图形界面与 PowerShell 工具，用于在下面这套已经限定的 Intel Boot Camp 硬件上，本机生成并安装个人 AMD Software 26.7.1 离线包：
 
-最终生成目录只包含一套驱动：
+- Apple `MacBookPro16,4`
+- AMD Radeon Pro 5600M
+- `PCI\VEN_1002&DEV_7360&SUBSYS_021E106B&REV_41`
 
-- AMD Software 26.6.1 用户态组件（`32.0.21043.12001`）；
-- Project Falcon 的 Radeon Pro 5600M 专用 INF/CAT；
-- Project Falcon 携带的 AMD 兼容内核 `amdkmdag.sys` `30.0.21030.1003`。
+安装器会拒绝不匹配的硬件。“任何 MacBook 都支持”不是本项目的承诺；其他 Apple AMD 显卡需要独立的 INF 配置和重启实测证据。
 
-它**不再包含，也不要求完整 bananakid 回退包**。
+## 个人离线包包含什么
 
-> 本项目不是 AMD、Apple 或 Project Falcon 的官方产品。修改后的包不具备 WHQL 认证，也不承诺任何反作弊产品兼容性。
+- AMD Software 26.7.1 用户态文件（`32.0.21045.1000`）；
+- 针对 Apple 硬件的 Falcon Navi 配置；
+- 带有效 AMD 嵌入签名的兼容内核 `amdkmdag.sys` `30.0.21030.1003`；
+- GUI、安装/回退引擎、中英指南和完整 SHA-256 清单。
 
-## 下载与重装系统后的使用方法
+公开 GitHub Release **只包含工具源码**。AMD EULA 不允许本项目公开重新发布完整 AMD 软件包或修改后的 AMD 文件。因此 GUI 会使用用户自己合法持有的文件在本机生成完整包。首次构建完成后，这个**个人离线包完全自包含**，以后重装 Windows 时不需要再下载其他显卡驱动。
 
-从 [GitHub Releases](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases) 下载最新版小型工具 ZIP，解压后双击：
+AMD EULA：<https://www.amd.com/en/legal/eula/amd-software-eula.html>
+
+## GUI 傻瓜式操作
+
+从 [GitHub Releases](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases) 下载源码工具 ZIP，解压后双击：
 
 ```text
 START-GUI.cmd
 ```
 
-界面提供这些按钮：
+GUI 会保留所有错误和详细日志，并跨重启记住当前进度。Windows 的安全机制决定了整个过程必须包含两次重启，但正常流程现在只有一个醒目的“推荐下一步”大按钮。GUI 会自己判断下一步应当构建、验证、准备、高级启动、安装、正常重启还是最终验证；用户不需要手动打开任何 PowerShell 脚本。
 
-1. 下载 AMD 26.6.1 与固定提交的 Project Falcon；
-2. 校验精确哈希并生成单一可安装包；
-3. 重启到 Windows 高级启动；
-4. 一键安装驱动与 AMD Software；
-5. 重启后验证、安全审计、卸载与恢复。
+1. 首次构建时选择精确的 AMD 26.7.1 官方安装器和兼容、带 AMD 签名的 `amdkmdag.sys`，勾选接受 AMD EULA，然后点击大按钮。
+2. 以后始终点击同一个大按钮；它会依次变为“构建 → 验证 → 准备 → F7”。
+3. 进入 Windows 启动设置后按 `7` 或 `F7`，仅为本次启动禁用驱动签名强制，然后重新打开 `START-GUI.cmd`。
+4. 点击大按钮安装驱动与 AMD Software；安装结束后按钮会变成“正常重启”，继续点击即可。
+5. 正常重启后重新打开 `START-GUI.cmd`，点击大按钮完成最终验证。驱动、服务、实际内核、HVCI 与 AMD Software 版本必须全部匹配才会报告成功。
 
-重装 Windows 后可以重复使用。默认最终目录为：
+“高级恢复控制”里的手动按钮默认折叠，正常安装完全不需要使用。
 
-```text
-%USERPROFILE%\Downloads\AMD5600M-Falcon-26.6.1\AMD5600M-Falcon-26.6.1-Ready
-```
+更详细的按钮说明见 [GUI-GUIDE.zh-CN.md](docs/GUI-GUIDE.zh-CN.md)，重装系统流程见 [REINSTALL.md](docs/REINSTALL.md)。
 
-如果希望以后完全离线安装，把这个最终目录复制到移动硬盘即可。
+## 安全设计
 
-## 为什么 bananakid 是 450 MB
+- 不永久开启 `testsigning` 或 `nointegritychecks`；
+- 只在首次绑定修改后的 INF 时使用一次 Windows 高级启动 7/F7；
+- 记录并恢复安装前的“内存完整性”配置；
+- 强制要求随后发生一次正常启动，验证器会拒绝安装时相同的 `BootId`；
+- 必须满足 `ProblemCode=0`、精确服务名和实际运行内核 SHA-256；
+- 对关键 AMD 文件和直接 MSI 负载校验固定 SHA-256 与嵌入签名；
+- 保存安装前 OEM INF 名称，在 Driver Store 仍保留旧驱动时支持回退。
 
-bananakid 标注的 454 MB 是 7z 压缩体积。我们核验的文件为 476,568,019 字节，但解压后实际是 1.74 GiB。旧版工具输出约 3.33 GiB，是因为同时复制了 Falcon 与 bananakid 回退包两套完整驱动目录。
+修改 INF 后目录与 CAT 的 WHQL 信任关系已经失效。已限定机器可以在安装后运行内核隔离/内存完整性，但本项目不认证任何反作弊系统。反作弊厂商可以随时调整内核策略，详见 [SECURITY-AND-ANTICHEAT.md](docs/SECURITY-AND-ANTICHEAT.md)。
 
-新版只输出 Falcon 这一套。准备阶段直接从 AMD 下载官方安装器，并从 Project Falcon 提取 13 MB 的兼容内核压缩文件；构建成功后还可以删除下载和解压临时文件。
+## 精确预期值
 
-公开 GitHub Release 仍不包含 AMD 驱动二进制、修改后的 AMD 二进制、私钥或第三方证书。用户勾选接受 AMD EULA 后，程序从 AMD 官方下载，并在本机完成组合。
-
-## 安装顺序
-
-### 1. 下载并构建
-
-运行 `START-GUI.cmd`，勾选接受 AMD EULA，然后点击“下载 + 构建单包”。程序会检查：
-
-- AMD 官方安装器 SHA-256；
-- 官方 `u0201163.inf`、CAT 与新内核哈希；
-- Project Falcon 固定提交的 INF/CAT 哈希；
-- 兼容内核版本、AMD 嵌入式签名与 SHA-256；
-- 最终文件数与全部关键输出哈希。
-
-### 2. 进入一次性 F7 启动
-
-点击“重启到高级启动”，然后选择：
-
-```text
-疑难解答 → 高级选项 → 启动设置 → 重启
-按 7 或 F7：禁用驱动程序强制签名
-```
-
-修改后的目录 CAT 不受 Microsoft/WHQL 信任，因此首次绑定需要这一次启动。工具不会永久开启 `testsigning` 或 `nointegritychecks`。
-
-### 3. 一键安装驱动与 AMD Software
-
-回到 Windows 后重新打开 `START-GUI.cmd`，点击“一键安装驱动 + AMD Software”。安装程序会：
-
-- 拒绝永久测试签名模式；
-- 确认当前是一次性 F7 签名策略；
-- 添加并强制绑定 5600M 的精确硬件 ID；
-- 立即检查服务、内核哈希和设备状态；
-- 运行 AMD 有效签名的 `ccc2_install.exe`；
-- 记录安装前绑定的 INF，供卸载恢复使用，但不捆绑第二套驱动。
-
-### 4. 重启并验证
-
-正常重启，重新打开 GUI，点击“重启后验证”。成功必须同时满足：
-
-- `ProblemCode=0`；
-- 服务名以 `amduw23g-201163-` 开头；
-- 内核版本为 `30.0.21030.1003`；
-- 内核 SHA-256 为 `B4D8F52B89FE585438E3FFE011770524D93015C130E102E2C020CAAF4489B8FF`。
-
-## 不捆绑旧包时如何恢复
-
-安装器会保存部署前绑定的 INF。“卸载 Falcon”会先尝试重新绑定仍在 Driver Store 中的旧驱动。如果旧包已经不存在，则卸载 Falcon 并让 Windows 重新扫描；Windows 会选择其他已有驱动，没有的话就使用 Microsoft 基本显示适配器。
-
-这样可以少携带约 1.7 GiB 文件，但不保证全新系统里一定已有另一个 AMD 驱动可供恢复。
-
-## 实机验证结果
-
-2026-08-07 验证结果：
-
-| 项目 | 结果 |
+| 项目 | 预期值 |
 |---|---|
-| 电脑 | Apple `MacBookPro16,4` |
-| 硬件 ID | `PCI\VEN_1002&DEV_7360&SUBSYS_021E106B&REV_41` |
-| 重启后设备状态 | `ProblemCode=0` |
-| 显示版本 | `32.0.21043.12001` |
-| 内核版本 | `30.0.21030.1003` |
-| HVCI | 本机实测启用时仍为 `ProblemCode=0` |
-| 游戏测试 | 用户报告《Forza Horizon 6》运行正常 |
-| 反作弊认证 | 无 |
-
-在依赖 HVCI 或联机反作弊前，请阅读[安全与反作弊说明](docs/SECURITY-AND-ANTICHEAT.md)。
+| 显示版本 | `32.0.21045.1000` |
+| 兼容内核版本 | `30.0.21030.1003` |
+| 兼容内核 SHA-256 | `B4D8F52B89FE585438E3FFE011770524D93015C130E102E2C020CAAF4489B8FF` |
+| 构建后 INF SHA-256 | `68CBB19122CFD3B00E7C81AAC98710E77EF3155925A4996179D46AB29444069C` |
+| 官方 CAT SHA-256 | `D5BD01E8354B01D00C0BB62C176237220C07B53E74B053ED98DBE711F607D795` |
+| AMD Settings MSI 版本 | `2026.0713.1703.2068` |
+| 支持的硬件 ID | `PCI\VEN_1002&DEV_7360&SUBSYS_021E106B&REV_41` |
 
 ## 命令行方式
 
-自动下载并在本机构建：
+生成完整个人离线包：
 
 ```powershell
-.\scripts\Prepare-AMD5600MSlimKit.ps1 `
-  -AcceptAmdEula -DownloadMissing
+.\scripts\Build-AMD5600MFalcon2671OfflineKit.ps1 `
+  -OfficialInstallerPath 'D:\Sources\whql-amd-software-adrenalin-edition-26.7.1-win11-a.exe' `
+  -CompatibleKernelPath 'D:\Sources\amdkmdag.sys' `
+  -OutputRoot 'D:\AMD5600M-Falcon-26.7.1-OfflineKit' `
+  -AcceptAmdEula
 ```
 
-F7 启动后安装驱动与 AMD Software：
+准备、F7 启动后安装、正常重启后验证：
 
 ```powershell
-.\Install-AMD5600MFalcon2661.ps1 `
-  -DriverRoot '.\AMD5600M-Falcon-26.6.1-Ready\Falcon_Driver_26.6.1' `
-  -Deploy -InstallSoftware
+.\Install-AMD5600MFalcon2671.ps1 -DriverRoot '.\Falcon_Driver_26.7.1' -Prepare
+.\Install-AMD5600MFalcon2671.ps1 -DriverRoot '.\Falcon_Driver_26.7.1' -Deploy -InstallSoftware
+.\Install-AMD5600MFalcon2671.ps1 -DriverRoot '.\Falcon_Driver_26.7.1' -Verify
 ```
 
-重启后验证：
+回退或恢复记录的内存完整性设置：
 
 ```powershell
-.\Install-AMD5600MFalcon2661.ps1 -Verify
+.\Install-AMD5600MFalcon2671.ps1 -Rollback
+.\Install-AMD5600MFalcon2671.ps1 -RestoreSecurity
 ```
 
-## 主要文件
+## 当前状态
 
-- `START-GUI.cmd` / `START.cmd`：中英双语图形界面。
-- `scripts/AMD5600M-GUI.ps1`：WPF GUI。
-- `scripts/Prepare-AMD5600MSlimKit.ps1`：直接下载、解压、校验并构建单包。
-- `scripts/Build-AMD5600MFalconPackage.ps1`：固定哈希的可重复构建器。
-- `Install-AMD5600MFalcon2661.ps1`：驱动、AMD Software、验证和恢复引擎。
-- `scripts/Test-AMD5600MSecurity.ps1`：只读安全审计。
-- `docs/REINSTALL.md`：重装系统与离线复用说明。
+已于 2026-08-08 经过正常重启实机验证。记录结果为 `BootId 276 → 278`、`ProblemCode=0`、HVCI 正常运行（`Code Integrity 0x0000F401`）、实际兼容内核完全匹配、AMD Settings MSI `2026.0713.1703.2068`，以及带有效签名的 `RadeonSoftware.exe 25.10.45.01`。GUI 启动后进程保持运行，应用程序日志没有对应崩溃事件。机器可读证据见 `config/validated-package.json`。
 
-## 许可范围
-
-MIT 许可证只适用于本仓库原创脚本与文档。AMD、Apple 与 Project Falcon 材料仍受各自权利人条款约束。详见 [NOTICE.md](NOTICE.md)。
+本项目不是 AMD、Apple、Microsoft 或 Project Falcon 的官方产品。MIT 只适用于本仓库原创脚本和文档；上游材料继续受各自权利人的条款约束。详见 [NOTICE.md](NOTICE.md)。
