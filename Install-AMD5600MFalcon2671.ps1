@@ -407,7 +407,7 @@ function Invoke-PrepareInstallation {
         OriginalEnabled = $originalEnabled
         WasEnabledBy    = $current.WasEnabledBy
         HardwareId      = $HardwareId
-        PreparedBy      = 'Falcon2671Toolkit-v26.7.1-toolkit.1'
+        PreparedBy      = 'Falcon2671Toolkit-v26.7.1-toolkit.2'
     } | ConvertTo-Json | Set-Content -LiteralPath $script:SecurityStatePath -Encoding UTF8
 
     if ($current.Enabled -ne 0) {

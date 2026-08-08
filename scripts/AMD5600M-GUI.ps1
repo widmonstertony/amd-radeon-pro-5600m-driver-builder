@@ -4,7 +4,11 @@
 param(
     [switch]$SmokeTest,
     [string]$RenderPreviewPath = '',
-    [string]$InitialKitPath = ''
+    [string]$InitialKitPath = '',
+    [ValidateSet('System','Light','Dark')]
+    [string]$Theme = '',
+    [ValidateSet('System','English','Chinese')]
+    [string]$Language = ''
 )
 
 Set-StrictMode -Version Latest
@@ -20,6 +24,8 @@ if (-not $SmokeTest -and [string]::IsNullOrWhiteSpace($RenderPreviewPath) -and -
     try {
         $elevationArguments = @('-NoProfile','-ExecutionPolicy','Bypass','-STA','-File',("`"{0}`"" -f $PSCommandPath))
         if (-not [string]::IsNullOrWhiteSpace($InitialKitPath)) { $elevationArguments += @('-InitialKitPath',("`"{0}`"" -f $InitialKitPath)) }
+        if (-not [string]::IsNullOrWhiteSpace($Theme)) { $elevationArguments += @('-Theme',$Theme) }
+        if (-not [string]::IsNullOrWhiteSpace($Language)) { $elevationArguments += @('-Language',$Language) }
         Start-Process -FilePath 'powershell.exe' -Verb RunAs -ArgumentList $elevationArguments
     } catch {
         [System.Windows.Forms.MessageBox]::Show("Administrator approval is required.`r`n需要管理员权限。`r`n`r`n$($_.Exception.Message)",'AMD 5600M') | Out-Null
@@ -40,12 +46,24 @@ $localAppData = [Environment]::GetFolderPath('LocalApplicationData')
 $guiStateDirectory = Join-Path $localAppData 'AMD5600MFalcon2671'
 $guiPreferencesPath = Join-Path $guiStateDirectory 'gui-state.json'
 $savedKit = ''
+$savedTheme = 'System'
+$savedLanguage = 'System'
 try {
     if (Test-Path -LiteralPath $guiPreferencesPath -PathType Leaf) {
         $savedPreferences = Get-Content -Raw -LiteralPath $guiPreferencesPath | ConvertFrom-Json
         if ($null -ne $savedPreferences.PSObject.Properties['KitPath']) { $savedKit = [string]$savedPreferences.KitPath }
+        if ($null -ne $savedPreferences.PSObject.Properties['ThemeMode'] -and
+            [string]$savedPreferences.ThemeMode -in @('System','Light','Dark')) {
+            $savedTheme = [string]$savedPreferences.ThemeMode
+        }
+        if ($null -ne $savedPreferences.PSObject.Properties['LanguageMode'] -and
+            [string]$savedPreferences.LanguageMode -in @('System','English','Chinese')) {
+            $savedLanguage = [string]$savedPreferences.LanguageMode
+        }
     }
-} catch { $savedKit = '' }
+} catch { $savedKit = ''; $savedTheme = 'System'; $savedLanguage = 'System' }
+if (-not [string]::IsNullOrWhiteSpace($Theme)) { $savedTheme = $Theme }
+if (-not [string]::IsNullOrWhiteSpace($Language)) { $savedLanguage = $Language }
 $defaultKit = if (-not [string]::IsNullOrWhiteSpace($InitialKitPath)) {
     [IO.Path]::GetFullPath($InitialKitPath)
 } elseif (Test-Path -LiteralPath (Join-Path $toolkitRoot 'Falcon_Driver_26.7.1\u0202642.inf')) {
@@ -64,22 +82,48 @@ $script:CurrentTask = ''
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="AMD Radeon Pro 5600M · Falcon 26.7.1" Height="850" Width="1160"
         MinHeight="760" MinWidth="1020" WindowStartupLocation="CenterScreen"
-        Background="#090E16" Foreground="#F2F5FA" FontFamily="Segoe UI">
+        Background="{DynamicResource WindowBackground}" Foreground="{DynamicResource TextPrimary}" FontFamily="Segoe UI">
   <Window.Resources>
+    <SolidColorBrush x:Key="WindowBackground" Color="#090E16"/>
+    <SolidColorBrush x:Key="TextPrimary" Color="#F2F5FA"/>
+    <SolidColorBrush x:Key="TextSecondary" Color="#94A8BE"/>
+    <SolidColorBrush x:Key="TextMuted" Color="#758DA7"/>
+    <SolidColorBrush x:Key="ButtonBackground" Color="#1D2A3A"/>
+    <SolidColorBrush x:Key="ButtonHover" Color="#293C52"/>
+    <SolidColorBrush x:Key="ButtonText" Color="#F5F7FB"/>
+    <SolidColorBrush x:Key="ButtonBorder" Color="#344A62"/>
+    <SolidColorBrush x:Key="InputBackground" Color="#101925"/>
+    <SolidColorBrush x:Key="InputText" Color="#EDF2F8"/>
+    <SolidColorBrush x:Key="InputBorder" Color="#30445B"/>
+    <SolidColorBrush x:Key="CardBackground" Color="#111A27"/>
+    <SolidColorBrush x:Key="CardBorder" Color="#26384C"/>
+    <SolidColorBrush x:Key="WizardBackground" Color="#17263A"/>
+    <SolidColorBrush x:Key="WizardBorder" Color="#3E6285"/>
+    <SolidColorBrush x:Key="SuccessBackground" Color="#153627"/>
+    <SolidColorBrush x:Key="SuccessBorder" Color="#287A4D"/>
+    <SolidColorBrush x:Key="SuccessText" Color="#72DFA0"/>
+    <SolidColorBrush x:Key="StepText" Color="#73DFA4"/>
+    <SolidColorBrush x:Key="PrimaryBackground" Color="#D94B35"/>
+    <SolidColorBrush x:Key="PrimaryHover" Color="#F15C44"/>
+    <SolidColorBrush x:Key="PrimaryBorder" Color="#F47761"/>
+    <SolidColorBrush x:Key="PrimaryText" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="ProgressBackground" Color="#192536"/>
+    <SolidColorBrush x:Key="StatusTextBrush" Color="#A3B3C7"/>
+    <SolidColorBrush x:Key="HardwareTextBrush" Color="#61758C"/>
     <Style TargetType="Button">
-      <Setter Property="Background" Value="#1D2A3A"/><Setter Property="Foreground" Value="#F5F7FB"/>
-      <Setter Property="BorderBrush" Value="#344A62"/><Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Background" Value="{DynamicResource ButtonBackground}"/><Setter Property="Foreground" Value="{DynamicResource ButtonText}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource ButtonBorder}"/><Setter Property="BorderThickness" Value="1"/>
       <Setter Property="Padding" Value="13,9"/><Setter Property="Margin" Value="0,0,9,9"/>
       <Setter Property="Cursor" Value="Hand"/><Setter Property="FontSize" Value="13"/>
-      <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#293C52"/></Trigger></Style.Triggers>
+      <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource ButtonHover}"/></Trigger></Style.Triggers>
     </Style>
     <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-      <Setter Property="Background" Value="#D94B35"/><Setter Property="BorderBrush" Value="#F47761"/><Setter Property="FontWeight" Value="SemiBold"/>
-      <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#F15C44"/></Trigger></Style.Triggers>
+      <Setter Property="Background" Value="{DynamicResource PrimaryBackground}"/><Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/><Setter Property="BorderBrush" Value="{DynamicResource PrimaryBorder}"/><Setter Property="FontWeight" Value="SemiBold"/>
+      <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource PrimaryHover}"/></Trigger></Style.Triggers>
     </Style>
-    <Style TargetType="TextBox"><Setter Property="Background" Value="#101925"/><Setter Property="Foreground" Value="#EDF2F8"/><Setter Property="BorderBrush" Value="#30445B"/><Setter Property="Padding" Value="8"/></Style>
-    <Style TargetType="CheckBox"><Setter Property="Foreground" Value="#D7E0EA"/><Setter Property="Margin" Value="0,7,0,9"/></Style>
-    <Style x:Key="Card" TargetType="Border"><Setter Property="Background" Value="#111A27"/><Setter Property="BorderBrush" Value="#26384C"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="10"/><Setter Property="Padding" Value="17"/><Setter Property="Margin" Value="0,0,14,14"/></Style>
+    <Style TargetType="TextBox"><Setter Property="Background" Value="{DynamicResource InputBackground}"/><Setter Property="Foreground" Value="{DynamicResource InputText}"/><Setter Property="BorderBrush" Value="{DynamicResource InputBorder}"/><Setter Property="CaretBrush" Value="{DynamicResource InputText}"/><Setter Property="Padding" Value="8"/></Style>
+    <Style TargetType="CheckBox"><Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/><Setter Property="Margin" Value="0,7,0,9"/></Style>
+    <Style x:Key="Card" TargetType="Border"><Setter Property="Background" Value="{DynamicResource CardBackground}"/><Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="10"/><Setter Property="Padding" Value="17"/><Setter Property="Margin" Value="0,0,14,14"/></Style>
   </Window.Resources>
   <Grid Margin="22">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -87,49 +131,69 @@ $script:CurrentTask = ''
       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <StackPanel>
         <TextBlock Text="AMD Radeon Pro 5600M · Falcon 26.7.1" FontSize="27" FontWeight="SemiBold"/>
-        <TextBlock Text="Guided personal offline-kit builder and installer / 个人离线包构建与安装向导" Foreground="#94A8BE" Margin="0,5,0,0"/>
+        <TextBlock x:Name="HeaderSubtitle" Text="Complete offline driver and AMD Software installer / 完整离线驱动与 AMD Software 安装器" Foreground="{DynamicResource TextSecondary}" Margin="0,5,0,0"/>
       </StackPanel>
-      <Border Grid.Column="1" Background="#153627" BorderBrush="#287A4D" BorderThickness="1" CornerRadius="16" Padding="13,6" VerticalAlignment="Center">
-        <TextBlock Text="MacBookPro16,4 · 5600M only" Foreground="#72DFA0" FontWeight="SemiBold"/>
-      </Border>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+        <Border Background="{DynamicResource SuccessBackground}" BorderBrush="{DynamicResource SuccessBorder}" BorderThickness="1" CornerRadius="16" Padding="13,6" HorizontalAlignment="Right" Margin="0,0,0,6">
+          <TextBlock Text="MacBookPro16,4 · 5600M only / MacBookPro16,4 · 仅限 5600M" Foreground="{DynamicResource SuccessText}" FontWeight="SemiBold"/>
+        </Border>
+        <StackPanel Orientation="Horizontal">
+          <Button x:Name="OfficialLinkButton" Content="AMD original / AMD 官方原始链接" Padding="11,6" Margin="0"/>
+          <Button x:Name="LanguageButton" Content="Language: System / 语言：跟随系统" Padding="11,6" Margin="9,0,0,0"/>
+          <Button x:Name="ThemeButton" Content="Theme: System / 主题：跟随系统" Padding="11,6" Margin="9,0,0,0"/>
+        </StackPanel>
+      </StackPanel>
     </Grid>
 
-    <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,0,0,14">
-      <Grid>
-        <Grid.ColumnDefinitions><ColumnDefinition Width="190"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-        <TextBlock Text="AMD 26.7.1 installer" VerticalAlignment="Center" Foreground="#AEBCCD"/>
-        <TextBox x:Name="OfficialBox" Grid.Column="1" Margin="0,0,9,8"/>
-        <Button x:Name="BrowseOfficial" Grid.Column="2" Content="Browse / 浏览" Margin="0,0,0,8"/>
-        <TextBlock Grid.Row="1" Text="Compatible amdkmdag.sys" VerticalAlignment="Center" Foreground="#AEBCCD"/>
-        <TextBox x:Name="KernelBox" Grid.Row="1" Grid.Column="1" Margin="0,0,9,8"/>
-        <Button x:Name="BrowseKernel" Grid.Row="1" Grid.Column="2" Content="Browse / 浏览" Margin="0,0,0,8"/>
-        <TextBlock Grid.Row="2" Text="Personal offline kit / 个人离线包" VerticalAlignment="Center" Foreground="#AEBCCD"/>
-        <TextBox x:Name="KitBox" Grid.Row="2" Grid.Column="1" Margin="0,0,9,0"/>
-        <Button x:Name="BrowseKit" Grid.Row="2" Grid.Column="2" Content="Browse / 浏览" Margin="0"/>
-      </Grid>
-    </Border>
+    <Grid Grid.Row="1">
+      <Border x:Name="SourceCard" Style="{StaticResource Card}" Margin="0,0,0,14">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="190"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <TextBlock Text="AMD 26.7.1 installer" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
+          <TextBox x:Name="OfficialBox" Grid.Column="1" Margin="0,0,9,8"/>
+          <Button x:Name="BrowseOfficial" Grid.Column="2" Content="Browse / 浏览" Margin="0,0,0,8"/>
+          <TextBlock Grid.Row="1" Text="Compatible amdkmdag.sys" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
+          <TextBox x:Name="KernelBox" Grid.Row="1" Grid.Column="1" Margin="0,0,9,8"/>
+          <Button x:Name="BrowseKernel" Grid.Row="1" Grid.Column="2" Content="Browse / 浏览" Margin="0,0,0,8"/>
+          <TextBlock Grid.Row="2" Text="Personal offline kit / 个人离线包" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
+          <TextBox x:Name="KitBox" Grid.Row="2" Grid.Column="1" Margin="0,0,9,0"/>
+          <Button x:Name="BrowseKit" Grid.Row="2" Grid.Column="2" Content="Browse / 浏览" Margin="0"/>
+        </Grid>
+      </Border>
+      <Border x:Name="CompletePackageBanner" Style="{StaticResource Card}" Background="{DynamicResource SuccessBackground}" BorderBrush="{DynamicResource SuccessBorder}" Margin="0,0,0,14" Visibility="Collapsed">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <StackPanel>
+            <TextBlock Text="Complete offline package detected / 已检测到完整离线安装包" Foreground="{DynamicResource SuccessText}" FontSize="16" FontWeight="SemiBold"/>
+            <TextBlock x:Name="CompletePackagePath" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+            <TextBlock Text="Driver + AMD Software + GUI are included. No additional download is required. / 已包含驱动、AMD Software 与 GUI，不需要额外下载。" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+          </StackPanel>
+          <Button x:Name="ChangeKitButton" Grid.Column="1" Content="Change / 更换" VerticalAlignment="Center" Margin="14,0,0,0"/>
+        </Grid>
+      </Border>
+    </Grid>
 
     <Grid Grid.Row="2">
       <Grid.ColumnDefinitions><ColumnDefinition Width="1.03*"/><ColumnDefinition Width="0.97*"/></Grid.ColumnDefinitions>
       <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel>
-          <Border Style="{StaticResource Card}" Background="#17263A" BorderBrush="#3E6285">
+          <Border Style="{StaticResource Card}" Background="{DynamicResource WizardBackground}" BorderBrush="{DynamicResource WizardBorder}">
             <StackPanel>
-              <TextBlock x:Name="WizardStepText" Text="Step 1 of 7 / 第 1 步，共 7 步" Foreground="#73DFA4" FontWeight="SemiBold"/>
+              <TextBlock x:Name="WizardStepText" Text="Step 1 of 7 / 第 1 步，共 7 步" Foreground="{DynamicResource StepText}" FontWeight="SemiBold"/>
               <TextBlock x:Name="WizardTitle" Text="Build personal offline kit / 构建个人离线包" FontSize="22" FontWeight="SemiBold" Margin="0,7,0,0"/>
-              <TextBlock x:Name="WizardDescription" Text="Select the two source files above. The GUI will verify and build everything locally. / 选择上方两个来源文件，GUI 会在本机验证并构建全部内容。" Foreground="#B6C5D7" TextWrapping="Wrap" Margin="0,7,0,12"/>
-              <TextBlock Text="BUILD  →  VALIDATE  →  PREPARE  →  F7  →  INSTALL  →  RESTART  →  VERIFY" Foreground="#758DA7" FontFamily="Consolas" FontSize="11" Margin="0,0,0,12"/>
+              <TextBlock x:Name="WizardDescription" Text="Select the two source files above. The GUI will verify and build everything locally. / 选择上方两个来源文件，GUI 会在本机验证并构建全部内容。" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,7,0,12"/>
+              <TextBlock x:Name="WizardTimeline" Text="BUILD  →  VALIDATE  →  PREPARE  →  F7  →  INSTALL  →  RESTART  →  VERIFY" Foreground="{DynamicResource TextMuted}" FontFamily="Consolas" FontSize="11" Margin="0,0,0,12"/>
               <WrapPanel>
                 <Button x:Name="NextActionButton" Style="{StaticResource Primary}" Content="Start step 1 / 开始第 1 步" FontSize="15" Padding="20,12"/>
                 <Button x:Name="RefreshStateButton" Content="Refresh state / 刷新状态"/>
               </WrapPanel>
             </StackPanel>
           </Border>
-          <Border Style="{StaticResource Card}">
+          <Border x:Name="BuildInputCard" Style="{StaticResource Card}">
             <StackPanel>
               <TextBlock Text="First build inputs / 首次构建输入" FontSize="17" FontWeight="SemiBold"/>
-              <TextBlock Text="Only needed once. A completed personal kit is fully offline for later Windows reinstalls. / 只需首次提供；完成后的个人包可供以后重装系统完全离线使用。" Foreground="#94A8BE" TextWrapping="Wrap" Margin="0,6,0,4"/>
+              <TextBlock Text="Only needed when creating a private full package. / 仅在创建私人完整包时需要。" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,6,0,4"/>
               <CheckBox x:Name="EulaCheck" Content="I have read and accept the AMD EULA / 我已阅读并接受 AMD EULA"/>
               <WrapPanel>
                 <Button x:Name="EulaButton" Content="Read AMD EULA / 阅读 EULA"/>
@@ -139,9 +203,9 @@ $script:CurrentTask = ''
             </StackPanel>
           </Border>
           <Border Style="{StaticResource Card}">
-            <Expander Header="Advanced recovery controls / 高级恢复控制（正常流程无需使用）" Foreground="#AFC0D3" IsExpanded="False">
+            <Expander Header="Advanced recovery controls / 高级恢复控制（正常流程无需使用）" Foreground="{DynamicResource TextSecondary}" IsExpanded="False">
               <StackPanel Margin="0,12,0,0">
-                <TextBlock Text="The large recommended button above is the normal workflow. Use these only for diagnosis or recovery. / 正常安装只使用上方大按钮；以下仅供诊断或恢复。" Foreground="#8499AF" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                <TextBlock Text="The large recommended button above is the normal workflow. Use these only for diagnosis or recovery. / 正常安装只使用上方大按钮；以下仅供诊断或恢复。" Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap" Margin="0,0,0,10"/>
                 <WrapPanel>
                   <Button x:Name="BuildButton" Content="Build / 构建"/>
                   <Button x:Name="ValidateButton" Content="Validate / 验证包"/>
@@ -164,7 +228,7 @@ $script:CurrentTask = ''
         <Grid>
           <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
           <DockPanel><TextBlock Text="Activity / 运行日志" FontSize="17" FontWeight="SemiBold"/><Button x:Name="ClearButton" DockPanel.Dock="Right" Content="Clear / 清空" Padding="9,4" Margin="8,0,0,0"/></DockPanel>
-          <ProgressBar x:Name="BusyBar" Grid.Row="1" Height="4" Margin="0,12,0,12" IsIndeterminate="False" Background="#192536" Foreground="#ED5A43"/>
+          <ProgressBar x:Name="BusyBar" Grid.Row="1" Height="4" Margin="0,12,0,12" IsIndeterminate="False" Background="{DynamicResource ProgressBackground}" Foreground="{DynamicResource PrimaryBackground}"/>
           <TextBox x:Name="LogBox" Grid.Row="2" IsReadOnly="True" TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12"/>
         </Grid>
       </Border>
@@ -172,8 +236,8 @@ $script:CurrentTask = ''
 
     <Grid Grid.Row="3" Margin="0,2,0,0">
       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-      <TextBlock x:Name="StatusText" Text="Ready / 就绪" Foreground="#A3B3C7"/>
-      <TextBlock Grid.Column="1" Text="PCI\VEN_1002&amp;DEV_7360&amp;SUBSYS_021E106B&amp;REV_41" Foreground="#61758C"/>
+      <TextBlock x:Name="StatusText" Text="Ready / 就绪" Foreground="{DynamicResource StatusTextBrush}"/>
+      <TextBlock Grid.Column="1" Text="PCI\VEN_1002&amp;DEV_7360&amp;SUBSYS_021E106B&amp;REV_41" Foreground="{DynamicResource HardwareTextBrush}"/>
     </Grid>
   </Grid>
 </Window>
@@ -192,17 +256,128 @@ $busyBar = Get-Control 'BusyBar'
 $wizardStepText = Get-Control 'WizardStepText'
 $wizardTitle = Get-Control 'WizardTitle'
 $wizardDescription = Get-Control 'WizardDescription'
+$wizardTimeline = Get-Control 'WizardTimeline'
 $nextActionButton = Get-Control 'NextActionButton'
+$themeButton = Get-Control 'ThemeButton'
+$languageButton = Get-Control 'LanguageButton'
+$sourceCard = Get-Control 'SourceCard'
+$completePackageBanner = Get-Control 'CompletePackageBanner'
+$completePackagePath = Get-Control 'CompletePackagePath'
+$buildInputCard = Get-Control 'BuildInputCard'
+$headerSubtitle = Get-Control 'HeaderSubtitle'
 $taskButtons = @('NextActionButton','BuildButton','ValidateButton','PrepareButton','InstallButton','SoftwareButton','VerifyButton','RestoreButton','RollbackButton','NormalRestartButton') | ForEach-Object { Get-Control $_ }
-$busyControls = $taskButtons + @('RefreshStateButton','BrowseOfficial','BrowseKernel','BrowseKit','EulaButton','OpenKitButton','GuideButton') | ForEach-Object { if ($_ -is [string]) { Get-Control $_ } else { $_ } }
+$busyControls = $taskButtons + @('RefreshStateButton','BrowseOfficial','BrowseKernel','BrowseKit','EulaButton','OpenKitButton','GuideButton','ChangeKitButton') | ForEach-Object { if ($_ -is [string]) { Get-Control $_ } else { $_ } }
 $busyControls += @($officialBox,$kernelBox,$kitBox,(Get-Control 'EulaCheck'))
 $script:PackageValidated = $false
 $script:GuideStage = 'Build'
 $script:CurrentTaskStage = ''
+$script:ThemeMode = $savedTheme
+$script:EffectiveTheme = ''
+$script:LanguageMode = $savedLanguage
+$script:EffectiveLanguage = ''
+$script:CompleteOfflineKit = $false
+$script:LocalizableElements = [Collections.Generic.List[object]]::new()
+
+function Register-LocalizableElement([object]$Element) {
+    if ($Element -is [Windows.Controls.TextBlock] -and [string]$Element.Text -match ' / ') {
+        $script:LocalizableElements.Add([pscustomobject]@{Element=$Element;Property='Text';Source=[string]$Element.Text})
+    } elseif ($Element -is [Windows.Controls.HeaderedContentControl] -and $Element.Header -is [string] -and [string]$Element.Header -match ' / ') {
+        $script:LocalizableElements.Add([pscustomobject]@{Element=$Element;Property='Header';Source=[string]$Element.Header})
+    } elseif ($Element -is [Windows.Controls.ContentControl] -and $Element.Content -is [string] -and [string]$Element.Content -match ' / ') {
+        $script:LocalizableElements.Add([pscustomobject]@{Element=$Element;Property='Content';Source=[string]$Element.Content})
+    }
+    foreach ($child in [Windows.LogicalTreeHelper]::GetChildren($Element)) {
+        if ($child -is [Windows.DependencyObject]) { Register-LocalizableElement $child }
+    }
+}
+Register-LocalizableElement $window
+
+function Get-SystemLanguage {
+    if ([Globalization.CultureInfo]::CurrentUICulture.TwoLetterISOLanguageName -ieq 'zh') { return 'Chinese' }
+    return 'English'
+}
+
+function Select-LocalizedText([string]$Text) {
+    if ([string]::IsNullOrWhiteSpace($Text) -or $Text -notmatch ' / ') { return $Text }
+    $parts = $Text -split ' / ',2
+    if ($script:EffectiveLanguage -eq 'Chinese') { return $parts[1] }
+    return $parts[0]
+}
+
+function Apply-Language {
+    $effective = if ($script:LanguageMode -eq 'System') { Get-SystemLanguage } else { $script:LanguageMode }
+    $script:EffectiveLanguage = $effective
+    foreach ($item in $script:LocalizableElements) {
+        $item.Element.($item.Property) = Select-LocalizedText $item.Source
+    }
+    if ($script:LanguageMode -eq 'System') {
+        $languageButton.Content = if ($effective -eq 'Chinese') { '语言：跟随系统（中文）' } else { 'Language: System (English)' }
+    } elseif ($effective -eq 'Chinese') {
+        $languageButton.Content = '语言：中文'
+    } else {
+        $languageButton.Content = 'Language: English'
+    }
+}
 
 function Add-Log([string]$Text) {
     if ([string]::IsNullOrWhiteSpace($Text)) { return }
     $logBox.AppendText("$Text`r`n"); $logBox.ScrollToEnd()
+}
+
+function Get-SystemAppTheme {
+    try {
+        $personalize = Get-ItemProperty -LiteralPath 'Registry::HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -ErrorAction Stop
+        if ($null -ne $personalize.PSObject.Properties['AppsUseLightTheme'] -and [int]$personalize.AppsUseLightTheme -eq 0) { return 'Dark' }
+    } catch {}
+    return 'Light'
+}
+
+function Set-ThemeBrush([string]$Name,[string]$Color) {
+    $brush = [Windows.Media.SolidColorBrush]::new([Windows.Media.ColorConverter]::ConvertFromString($Color))
+    $brush.Freeze()
+    $window.Resources[$Name] = $brush
+}
+
+function Apply-Theme {
+    $effective = if ($script:ThemeMode -eq 'System') { Get-SystemAppTheme } else { $script:ThemeMode }
+    $palettes = @{
+        Dark = @{
+            WindowBackground='#090E16';TextPrimary='#F2F5FA';TextSecondary='#AAB9CA';TextMuted='#7E93AA'
+            ButtonBackground='#1D2A3A';ButtonHover='#293C52';ButtonText='#F5F7FB';ButtonBorder='#344A62'
+            InputBackground='#101925';InputText='#EDF2F8';InputBorder='#30445B';CardBackground='#111A27';CardBorder='#26384C'
+            WizardBackground='#17263A';WizardBorder='#3E6285';SuccessBackground='#153627';SuccessBorder='#287A4D'
+            SuccessText='#72DFA0';StepText='#73DFA4';PrimaryBackground='#D94B35';PrimaryHover='#F15C44'
+            PrimaryBorder='#F47761';PrimaryText='#FFFFFF';ProgressBackground='#192536';StatusTextBrush='#A3B3C7';HardwareTextBrush='#61758C'
+        }
+        Light = @{
+            WindowBackground='#F3F6FA';TextPrimary='#172236';TextSecondary='#4D6078';TextMuted='#667A92'
+            ButtonBackground='#FFFFFF';ButtonHover='#E7EDF5';ButtonText='#1B293B';ButtonBorder='#AEBCCE'
+            InputBackground='#FFFFFF';InputText='#172236';InputBorder='#A9B8CA';CardBackground='#FFFFFF';CardBorder='#D0D9E5'
+            WizardBackground='#EAF2FB';WizardBorder='#7EA6CF';SuccessBackground='#E3F5EA';SuccessBorder='#75B68D'
+            SuccessText='#17683B';StepText='#177647';PrimaryBackground='#CF4935';PrimaryHover='#E85A43'
+            PrimaryBorder='#B83B2B';PrimaryText='#FFFFFF';ProgressBackground='#D8E0EA';StatusTextBrush='#4E6178';HardwareTextBrush='#718198'
+        }
+    }
+    foreach ($entry in $palettes[$effective].GetEnumerator()) { Set-ThemeBrush $entry.Key $entry.Value }
+    $script:EffectiveTheme = $effective
+    if ($script:EffectiveLanguage -eq 'Chinese') {
+        if ($script:ThemeMode -eq 'System') {
+            $label = if ($effective -eq 'Dark') { '深色' } else { '浅色' }
+            $themeButton.Content = "主题：跟随系统（$label）"
+        } elseif ($effective -eq 'Dark') {
+            $themeButton.Content = '主题：深色'
+        } else {
+            $themeButton.Content = '主题：浅色'
+        }
+    } else {
+        if ($script:ThemeMode -eq 'System') {
+            $themeButton.Content = "Theme: System ($effective)"
+        } elseif ($effective -eq 'Dark') {
+            $themeButton.Content = 'Theme: Dark'
+        } else {
+            $themeButton.Content = 'Theme: Light'
+        }
+    }
 }
 function Set-Busy([bool]$Busy,[string]$Message) {
     $busyControls | ForEach-Object { $_.IsEnabled = -not $Busy }
@@ -249,10 +424,50 @@ function Read-JsonFileSafe([string]$Path) {
 function Save-GuiPreferences {
     try {
         New-Item -ItemType Directory -Path $guiStateDirectory -Force | Out-Null
-        [ordered]@{ SchemaVersion=1; KitPath=$kitBox.Text; SavedAt=(Get-Date).ToString('o') } |
+        [ordered]@{ SchemaVersion=3; KitPath=$kitBox.Text; ThemeMode=$script:ThemeMode; LanguageMode=$script:LanguageMode; SavedAt=(Get-Date).ToString('o') } |
             ConvertTo-Json | Set-Content -LiteralPath $guiPreferencesPath -Encoding UTF8
     } catch {
         Add-Log "Could not remember the kit path / 无法保存离线包路径: $($_.Exception.Message)"
+    }
+}
+
+function Test-CompleteOfflineKit {
+    $root = [string]$kitBox.Text
+    if ([string]::IsNullOrWhiteSpace($root) -or -not (Test-Path -LiteralPath $root -PathType Container)) { return $false }
+    $manifest = Read-JsonFileSafe (Join-Path $root 'KIT-MANIFEST.json')
+    if ($null -eq $manifest -or
+        $null -eq $manifest.PSObject.Properties['PersonalOfflineKit'] -or
+        -not [bool]$manifest.PersonalOfflineKit -or
+        [string]$manifest.HardwareId -ine 'PCI\VEN_1002&DEV_7360&SUBSYS_021E106B&REV_41') { return $false }
+    foreach ($relative in @(
+        'START-GUI.cmd',
+        'Install-AMD5600MFalcon2671.ps1',
+        'scripts\AMD5600M-GUI.ps1',
+        'Falcon_Driver_26.7.1\u0202642.inf',
+        'Falcon_Driver_26.7.1\u0202642.cat',
+        'Falcon_Driver_26.7.1\B026261\amdkmdag.sys',
+        'Falcon_Driver_26.7.1\B026261\ccc2_install.exe'
+    )) {
+        if (-not (Test-Path -LiteralPath (Join-Path $root $relative) -PathType Leaf)) { return $false }
+    }
+    return $true
+}
+
+function Update-PackagePresentation {
+    $script:CompleteOfflineKit = Test-CompleteOfflineKit
+    if ($script:CompleteOfflineKit) {
+        $sourceCard.Visibility = 'Collapsed'
+        $completePackageBanner.Visibility = 'Visible'
+        $buildInputCard.Visibility = 'Collapsed'
+        (Get-Control 'BuildButton').Visibility = 'Collapsed'
+        $completePackagePath.Text = $kitBox.Text
+        $headerSubtitle.Text = Select-LocalizedText 'Complete offline driver and AMD Software installer / 完整离线驱动与 AMD Software 安装器'
+    } else {
+        $sourceCard.Visibility = 'Visible'
+        $completePackageBanner.Visibility = 'Collapsed'
+        $buildInputCard.Visibility = 'Visible'
+        (Get-Control 'BuildButton').Visibility = 'Visible'
+        $headerSubtitle.Text = Select-LocalizedText 'Personal offline-kit builder and installer / 个人离线包构建与安装向导'
     }
 }
 
@@ -301,6 +516,7 @@ function Get-GuideState {
 }
 
 function Update-WizardState {
+    Update-PackagePresentation
     $stage=Get-GuideState; $script:GuideStage=$stage
     $map=@{
         Build=@('1','Build personal offline kit / 构建个人离线包','Select the official AMD installer and compatible kernel above, accept the EULA, then continue. / 选择上方官方安装器和兼容内核，接受 EULA 后继续。','Build kit / 构建离线包')
@@ -313,9 +529,23 @@ function Update-WizardState {
         Complete=@('7','Installation verified / 安装验证完成','All required checks passed. You may open AMD Software or keep this kit for a future offline reinstall. / 所有必需检查已通过，可打开 AMD Software，并保存本包供以后离线重装。','Open AMD Software / 打开 AMD Software')
     }
     $item=$map[$stage]
-    $wizardStepText.Text="Step $($item[0]) of 7 / 第 $($item[0]) 步，共 7 步"
-    $wizardTitle.Text=$item[1];$wizardDescription.Text=$item[2];$nextActionButton.Content=$item[3]
-    $statusText.Text="Recommended next step / 推荐下一步: $stage"
+    $displayStep = [int]$item[0]
+    $totalSteps = 7
+    if ($script:CompleteOfflineKit -and $stage -ne 'Build') {
+        $displayStep--
+        $totalSteps = 6
+        $wizardTimeline.Text = if($script:EffectiveLanguage-eq'Chinese'){'验证  →  准备  →  F7  →  安装  →  重启  →  验证'}else{'VALIDATE  →  PREPARE  →  F7  →  INSTALL  →  RESTART  →  VERIFY'}
+    } else {
+        $wizardTimeline.Text = if($script:EffectiveLanguage-eq'Chinese'){'构建  →  验证  →  准备  →  F7  →  安装  →  重启  →  验证'}else{'BUILD  →  VALIDATE  →  PREPARE  →  F7  →  INSTALL  →  RESTART  →  VERIFY'}
+    }
+    $wizardStepText.Text=Select-LocalizedText "Step $displayStep of $totalSteps / 第 $displayStep 步，共 $totalSteps 步"
+    $wizardTitle.Text=Select-LocalizedText $item[1]
+    $wizardDescription.Text=Select-LocalizedText $item[2]
+    $nextActionButton.Content=Select-LocalizedText $item[3]
+    if($script:EffectiveLanguage-eq'Chinese'){
+        $stageNames=@{Build='构建';Validate='验证安装包';Prepare='准备安全设置';Advanced='进入高级启动';Install='安装';NormalRestart='正常重启';Verify='最终验证';Complete='已完成'}
+        $statusText.Text="推荐下一步：$($stageNames[$stage])"
+    }else{$statusText.Text="Recommended next step: $stage"}
 }
 
 function Request-AdvancedRestart {
@@ -348,8 +578,19 @@ function Invoke-RecommendedAction {
     }
 }
 
+$script:ThemePollTicks = 0
 $timer=[Windows.Threading.DispatcherTimer]::new(); $timer.Interval=[TimeSpan]::FromMilliseconds(250)
 $timer.Add_Tick({
+    $script:ThemePollTicks++
+    if ($script:ThemePollTicks -ge 20) {
+        $script:ThemePollTicks = 0
+        if ($script:ThemeMode -eq 'System' -and (Get-SystemAppTheme) -ne $script:EffectiveTheme) { Apply-Theme }
+        if ($script:LanguageMode -eq 'System' -and (Get-SystemLanguage) -ne $script:EffectiveLanguage) {
+            Apply-Language
+            Apply-Theme
+            Update-WizardState
+        }
+    }
     $line=''; while($script:OutputQueue.TryDequeue([ref]$line)){Add-Log $line}
     if($null-ne $script:Process -and $script:Process.HasExited){
         $script:Process.WaitForExit()
@@ -366,8 +607,22 @@ $timer.Add_Tick({
 (Get-Control 'BrowseOfficial').Add_Click({Browse-File 'AMD installer (*.exe)|*.exe|All files (*.*)|*.*' $officialBox})
 (Get-Control 'BrowseKernel').Add_Click({Browse-File 'AMD kernel (amdkmdag.sys)|amdkmdag.sys|SYS files (*.sys)|*.sys' $kernelBox})
 (Get-Control 'BrowseKit').Add_Click({$d=[Forms.FolderBrowserDialog]::new();$d.Description='Select or name the offline-kit folder / 选择离线包目录';if($d.ShowDialog()-eq[Forms.DialogResult]::OK){$kitBox.Text=$d.SelectedPath;$script:PackageValidated=$false;Save-GuiPreferences;Update-WizardState}})
+(Get-Control 'ChangeKitButton').Add_Click({$sourceCard.Visibility='Visible';$completePackageBanner.Visibility='Collapsed';$d=[Forms.FolderBrowserDialog]::new();$d.Description='Select another complete offline package / 选择另一个完整离线包';if($d.ShowDialog()-eq[Forms.DialogResult]::OK){$kitBox.Text=$d.SelectedPath;$script:PackageValidated=$false;Save-GuiPreferences};Update-WizardState})
 (Get-Control 'OpenKitButton').Add_Click({if(-not(Test-Path -LiteralPath $kitBox.Text)){New-Item -ItemType Directory -Path $kitBox.Text -Force|Out-Null};Start-Process explorer.exe -ArgumentList ("`"{0}`"" -f $kitBox.Text)})
 (Get-Control 'EulaButton').Add_Click({Start-Process 'https://www.amd.com/en/legal/eula/amd-software-eula.html'})
+(Get-Control 'OfficialLinkButton').Add_Click({Start-Process 'https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-7-1.html'})
+(Get-Control 'ThemeButton').Add_Click({
+    $script:ThemeMode = switch ($script:ThemeMode) { 'System' {'Light'} 'Light' {'Dark'} default {'System'} }
+    Apply-Theme
+    Save-GuiPreferences
+})
+(Get-Control 'LanguageButton').Add_Click({
+    $script:LanguageMode = switch ($script:LanguageMode) { 'System' {'English'} 'English' {'Chinese'} default {'System'} }
+    Apply-Language
+    Apply-Theme
+    Update-WizardState
+    Save-GuiPreferences
+})
 (Get-Control 'GuideButton').Add_Click({$p=Join-Path $toolkitRoot 'README.zh-CN.md';if(Test-Path $p){Start-Process $p}else{Start-Process 'https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder'}})
 (Get-Control 'ClearButton').Add_Click({$logBox.Clear()})
 (Get-Control 'RefreshStateButton').Add_Click({Update-WizardState;Add-Log 'Wizard state refreshed / 向导状态已刷新。'})
@@ -394,12 +649,14 @@ $timer.Add_Tick({
 (Get-Control 'NormalRestartButton').Add_Click({Request-NormalRestart})
 
 $window.Add_Closing({if($null-ne $script:Process -and-not $script:Process.HasExited){[Windows.MessageBox]::Show('A task is running. Keep this window open. / 任务运行中，请保持窗口打开。','AMD 5600M')|Out-Null;$_.Cancel=$true}})
-Add-Log 'Falcon 26.7.1 guided toolkit ready / 向导已就绪。'
-Add-Log 'Validated profile: MacBookPro16,4 + DEV_7360/SUBSYS_021E106B only.'
-Add-Log 'A complete personal kit works offline after you build it once.'
+Apply-Language
+Apply-Theme
 Update-WizardState
+Add-Log (Select-LocalizedText 'Falcon 26.7.1 guided toolkit ready. / Falcon 26.7.1 安装向导已就绪。')
+Add-Log (Select-LocalizedText 'Validated profile: MacBookPro16,4 + DEV_7360/SUBSYS_021E106B only. / 已验证硬件：仅限 MacBookPro16,4 + DEV_7360/SUBSYS_021E106B。')
+if($script:CompleteOfflineKit){Add-Log (Select-LocalizedText 'Complete offline payload detected: driver + AMD Software + GUI. No download is required. / 已检测到完整离线负载：驱动 + AMD Software + GUI，无需额外下载。')}else{Add-Log (Select-LocalizedText 'This source toolkit can build a private complete offline package. / 本源码工具可构建私人完整离线包。')}
 
-if($SmokeTest){[pscustomobject]@{Title=$window.Title;TaskButtons=$taskButtons.Count;DefaultKit=$kitBox.Text;GuideStage=$script:GuideStage;NextAction=$nextActionButton.Content}|ConvertTo-Json -Compress;$timer.Stop();return}
+if($SmokeTest){[pscustomobject]@{Title=$window.Title;TaskButtons=$taskButtons.Count;DefaultKit=$kitBox.Text;CompleteOfflineKit=$script:CompleteOfflineKit;GuideStage=$script:GuideStage;NextAction=$nextActionButton.Content;ThemeMode=$script:ThemeMode;EffectiveTheme=$script:EffectiveTheme;LanguageMode=$script:LanguageMode;EffectiveLanguage=$script:EffectiveLanguage}|ConvertTo-Json -Compress;$timer.Stop();return}
 if(-not[string]::IsNullOrWhiteSpace($RenderPreviewPath)){
     $preview=[IO.Path]::GetFullPath($RenderPreviewPath);$parent=Split-Path -Parent $preview;if(-not(Test-Path $parent)){New-Item -ItemType Directory -Path $parent -Force|Out-Null}
     $window.Show();$window.UpdateLayout();$bitmap=[Windows.Media.Imaging.RenderTargetBitmap]::new([int]$window.ActualWidth,[int]$window.ActualHeight,96,96,[Windows.Media.PixelFormats]::Pbgra32);$bitmap.Render($window)

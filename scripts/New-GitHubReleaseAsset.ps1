@@ -2,7 +2,7 @@
 
 [CmdletBinding()]
 param(
-    [string]$Version = 'v26.7.1-toolkit.1',
+    [string]$Version = 'v26.7.1-toolkit.2',
     [string]$OutputDirectory = ''
 )
 

@@ -21,6 +21,10 @@
 
 AMD EULA：<https://www.amd.com/en/legal/eula/amd-software-eula.html>
 
+AMD 26.7.1 官方发布与下载页面：<https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-7-1.html>
+
+从完整个人包启动时，GUI 会自动切换为**完整离线安装模式**：隐藏来源文件与构建阶段，直接从“验证安装包”开始。修改后的驱动负载、AMD Software 和 GUI 已经包含在私人完整包中，因此安装和以后重装 Windows 都不需要网络或额外下载。成品包不会保留 986 MB 的 AMD 原始安装器。
+
 ## GUI 傻瓜式操作
 
 从 [GitHub Releases](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases) 下载源码工具 ZIP，解压后双击：
@@ -29,7 +33,7 @@ AMD EULA：<https://www.amd.com/en/legal/eula/amd-software-eula.html>
 START-GUI.cmd
 ```
 
-GUI 会保留所有错误和详细日志，并跨重启记住当前进度。Windows 的安全机制决定了整个过程必须包含两次重启，但正常流程现在只有一个醒目的“推荐下一步”大按钮。GUI 会自己判断下一步应当构建、验证、准备、高级启动、安装、正常重启还是最终验证；用户不需要手动打开任何 PowerShell 脚本。
+GUI 会保留所有错误和详细日志，并跨重启记住当前进度。语言默认读取 Windows UI 语言；主题默认读取 Windows 应用的明暗设置，并在 GUI 打开期间自动跟随变化。右上角可在“跟随系统/English/中文”以及“跟随系统/浅色/深色”之间切换，选择会被记住。Windows 的安全机制决定了整个过程必须包含两次重启，但正常流程只有一个醒目的“推荐下一步”大按钮；用户不需要手动打开任何 PowerShell 脚本。
 
 1. 首次构建时选择精确的 AMD 26.7.1 官方安装器和兼容、带 AMD 签名的 `amdkmdag.sys`，勾选接受 AMD EULA，然后点击大按钮。
 2. 以后始终点击同一个大按钮；它会依次变为“构建 → 验证 → 准备 → F7”。
