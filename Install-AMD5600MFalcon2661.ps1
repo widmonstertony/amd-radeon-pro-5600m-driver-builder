@@ -2,7 +2,7 @@
 
 <#
 .SYNOPSIS
-    验证、部署、检查或回退 Radeon Pro 5600M 的 Project Falcon AMD 26.6.1 实机验证包。
+    验证、部署、检查或卸载 Radeon Pro 5600M 的 Project Falcon AMD 26.6.1 实机验证包。
 
 .DESCRIPTION
     这个脚本只接受经过离线审计的固定组合：
@@ -24,9 +24,6 @@ param(
     [string]$DriverRoot = '',
 
     [Parameter()]
-    [string]$BananakidRoot = '',
-
-    [Parameter()]
     [string]$HardwareId = 'PCI\VEN_1002&DEV_7360&SUBSYS_021E106B&REV_41',
 
     [Parameter()]
@@ -36,7 +33,10 @@ param(
     [switch]$Verify,
 
     [Parameter()]
-    [switch]$Rollback
+    [switch]$Rollback,
+
+    [Parameter()]
+    [switch]$InstallSoftware
 )
 
 Set-StrictMode -Version Latest
@@ -97,43 +97,6 @@ function Invoke-NativeCommand {
         throw "命令执行失败，退出码 $exitCode：$FilePath $($ArgumentList -join ' ')"
     }
     return [pscustomobject]@{ ExitCode = $exitCode; Output = @($output) }
-}
-
-function Resolve-BananakidRoot {
-    param([string]$RequestedPath)
-
-    if (-not [string]::IsNullOrWhiteSpace($RequestedPath)) {
-        $resolved = [IO.Path]::GetFullPath($RequestedPath)
-    }
-    else {
-        # 同时支持原始下载布局和 Export-AMD5600MRecoveryKit.ps1 生成的离线包布局。
-        # 只接受具备 Driver\amdgpu.inf 的目录，避免仅凭目录名误选别的驱动包。
-        $parent = Split-Path -Parent $PSScriptRoot
-        $searchRoots = @($PSScriptRoot, $parent) | Select-Object -Unique
-        $candidate = $null
-        foreach ($searchRoot in $searchRoots) {
-            $candidate = Get-ChildItem -LiteralPath $searchRoot -Directory -ErrorAction SilentlyContinue |
-                Where-Object {
-                    ($_.Name -match '(?i)(24\.12\.1|bananakid)') -and
-                    (Test-Path -LiteralPath (Join-Path $_.FullName 'Driver\amdgpu.inf') -PathType Leaf)
-                } |
-                Select-Object -First 1
-            if ($null -ne $candidate) { break }
-        }
-        if ($null -eq $candidate) {
-            throw '没有找到 bananakid 24.12.1 基准目录；请使用 -BananakidRoot 指定。'
-        }
-        $resolved = $candidate.FullName
-    }
-
-    $baseInf = Join-Path $resolved 'Driver\amdgpu.inf'
-    $baseKernel = Join-Path $resolved 'Driver\amd64\amdkmdag.sys'
-    if (-not (Test-Path -LiteralPath $baseInf -PathType Leaf)) { throw "基准 INF 不存在：$baseInf" }
-    if (-not (Test-Path -LiteralPath $baseKernel -PathType Leaf)) { throw "基准内核不存在：$baseKernel" }
-    if ((Get-FileHash -LiteralPath $baseKernel -Algorithm SHA256).Hash -ne $script:Expected.KernelSHA256) {
-        throw 'bananakid 基准内核哈希不符合已验证版本。'
-    }
-    return $resolved
 }
 
 function Test-FalconPackage {
@@ -409,45 +372,71 @@ function Remove-VerifiedFalconPackage {
     }
 }
 
-function Invoke-BaselineRollback {
-    param([Parameter(Mandatory)][string]$BaseInf, [Parameter(Mandatory)][string]$TargetHardwareId)
+function Get-CapturedPreviousInf {
+    param([Parameter(Mandatory)][string]$TargetHardwareId)
 
-    if (-not (Test-IsAdministrator)) { throw '回退需要管理员 PowerShell。' }
-    $before = Get-TargetDeviceInfo -TargetHardwareId $TargetHardwareId
-    Write-Host "回退前：$($before.InfPath)，版本 $($before.DriverVersion)，ProblemCode=$($before.ProblemCode)"
-    $failedInf = $before.InfPath
-
+    $statePath = Join-Path $PSScriptRoot 'ROLLBACK-STATE.json'
+    if (-not (Test-Path -LiteralPath $statePath -PathType Leaf)) { return '' }
     try {
-        $rebootRequired = Invoke-ForcedDriverUpdate -TargetHardwareId $TargetHardwareId -InfPath $BaseInf
+        $state = Get-Content -Raw -LiteralPath $statePath | ConvertFrom-Json
+        if ([string]$state.HardwareId -ine $TargetHardwareId) { return '' }
+        $published = [string]$state.PreviousInfPath
+        if ($published -notmatch '(?i)^oem\d+\.inf$') { return '' }
+        if (Test-PublishedInfIdentity -PublishedInf $published -TargetHardwareId $TargetHardwareId -Kind Falcon) { return '' }
+        $path = Join-Path "$env:SystemRoot\INF" $published
+        if (Test-Path -LiteralPath $path -PathType Leaf) { return $path }
     }
-    catch {
-        throw ("无法绑定 bananakid 基准 INF：{0}。如被签名策略拒绝，请从高级启动选择 7/F7 后重试。" -f $_.Exception.Message)
-    }
-    Start-Sleep -Seconds 3
-    $after = Get-TargetDeviceInfo -TargetHardwareId $TargetHardwareId -IncludeKernelHash
-    Write-Host "回退后：$($after.InfPath)，版本 $($after.DriverVersion)，ProblemCode=$($after.ProblemCode)"
+    catch { Write-Warning "无法读取回退状态：$($_.Exception.Message)" }
+    return ''
+}
 
-    if ($after.InfPath -ieq $failedInf -or $after.KernelSHA256 -ne $script:Expected.KernelSHA256) {
-        throw 'bananakid 基准驱动没有成为当前绑定；脚本不会删除任何 Driver Store 包。'
+function Invoke-SafeRollback {
+    param([Parameter(Mandatory)][string]$TargetHardwareId)
+
+    if (-not (Test-IsAdministrator)) { throw '卸载/回退需要管理员 PowerShell。' }
+    $before = Get-TargetDeviceInfo -TargetHardwareId $TargetHardwareId
+    Write-Host "操作前：$($before.InfPath)，版本 $($before.DriverVersion)，ProblemCode=$($before.ProblemCode)"
+    $isFalcon = Test-PublishedInfIdentity -PublishedInf $before.InfPath -TargetHardwareId $TargetHardwareId -Kind Falcon
+    if (-not $isFalcon) {
+        Write-Host '当前没有绑定 Falcon 26.6.1；未修改任何驱动包。' -ForegroundColor Yellow
+        return
     }
-    if ($after.ProblemCode -notin @(0,14)) {
-        throw "回退后仍有 ProblemCode=$($after.ProblemCode)；脚本不会删除任何 Driver Store 包。"
+
+    $previousInf = Get-CapturedPreviousInf -TargetHardwareId $TargetHardwareId
+    if (-not [string]::IsNullOrWhiteSpace($previousInf)) {
+        Write-Host "正在恢复安装前驱动：$previousInf"
+        [void](Invoke-ForcedDriverUpdate -TargetHardwareId $TargetHardwareId -InfPath $previousInf)
+        Start-Sleep -Seconds 3
+        $restored = Get-TargetDeviceInfo -TargetHardwareId $TargetHardwareId
+        if ($restored.InfPath -ine $before.InfPath -and $restored.ProblemCode -in @(0,14)) {
+            Remove-VerifiedFalconPackage -PublishedInf $before.InfPath -TargetHardwareId $TargetHardwareId
+            Write-Host "已恢复 $($restored.InfPath)；如提示 Code 14，请重启。" -ForegroundColor Green
+            return
+        }
+        Write-Warning '安装前驱动未能重新绑定，将卸载 Falcon 包并让 Windows 自动选择可用驱动。'
     }
-    if ($failedInf -match '(?i)^oem\d+\.inf$') {
-        Remove-VerifiedFalconPackage -PublishedInf $failedInf -TargetHardwareId $TargetHardwareId
-    }
-    if ($after.ProblemCode -eq 14 -or $rebootRequired) {
-        Write-Host '基准驱动已经重新绑定；请重启后运行 -Verify。' -ForegroundColor Green
-    }
-    else {
-        Write-Host '已恢复到 bananakid 基准驱动，ProblemCode=0。建议重启后运行 -Verify。' -ForegroundColor Green
-    }
+
+    Invoke-NativeCommand -FilePath 'pnputil.exe' -ArgumentList @('/delete-driver', $before.InfPath, '/uninstall', '/force') -SuccessExitCodes @(0,259,3010) | Out-Null
+    Invoke-NativeCommand -FilePath 'pnputil.exe' -ArgumentList @('/scan-devices') -SuccessExitCodes @(0,3010) | Out-Null
+    Write-Host 'Falcon 包已卸载。Windows 将绑定已有兼容驱动；若没有，则使用 Microsoft 基本显示适配器。请重启。' -ForegroundColor Green
+}
+
+function Invoke-AMDSoftwareInstallation {
+    param([Parameter(Mandatory)]$Package)
+
+    if (-not (Test-IsAdministrator)) { throw '安装 AMD Software 需要管理员 PowerShell。' }
+    $setup = Join-Path $Package.Root 'B026079\ccc2_install.exe'
+    if (-not (Test-Path -LiteralPath $setup -PathType Leaf)) { throw "AMD Software 安装程序不存在：$setup" }
+    if ((Get-AuthenticodeSignature -LiteralPath $setup).Status -ne 'Valid') { throw 'AMD Software 安装程序的 AMD 签名无效。' }
+    Write-Host "正在启动 AMD Software 安装程序：$setup"
+    $process = Start-Process -FilePath $setup -WorkingDirectory (Split-Path -Parent $setup) -Wait -PassThru
+    if ($process.ExitCode -notin @(0,3010)) { throw "AMD Software 安装失败，退出码 $($process.ExitCode)。" }
+    Write-Host 'AMD Software 安装程序已完成。' -ForegroundColor Green
 }
 
 function Invoke-FalconDeployment {
     param(
         [Parameter(Mandatory)]$Package,
-        [Parameter(Mandatory)][string]$BaseInf,
         [Parameter(Mandatory)][string]$TargetHardwareId
     )
 
@@ -465,10 +454,7 @@ function Invoke-FalconDeployment {
     $before = Get-TargetDeviceInfo -TargetHardwareId $TargetHardwareId -IncludeKernelHash
     Write-Host "部署前：$($before.InfPath)，版本 $($before.DriverVersion)，ProblemCode=$($before.ProblemCode)"
     if ($before.ProblemCode -ne 0) {
-        throw "部署前设备已有 ProblemCode=$($before.ProblemCode)。请先运行 -Rollback 并重启，确认正常后再试。"
-    }
-    if ($before.KernelSHA256 -ne $script:Expected.KernelSHA256) {
-        throw '部署前没有运行已验证的 30.0.21030.1003 基准内核，拒绝继续。'
+        throw "部署前设备已有 ProblemCode=$($before.ProblemCode)。请先在设备管理器恢复正常状态再试。"
     }
 
     $rollbackState = [ordered]@{
@@ -477,7 +463,7 @@ function Invoke-FalconDeployment {
         InfPath      = $before.InfPath
         DriverVersion = $before.DriverVersion
         DriverDate   = $before.DriverDate
-        BaseInf      = $BaseInf
+        PreviousInfPath = $before.InfPath
     }
     $rollbackState | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $PSScriptRoot 'ROLLBACK-STATE.json') -Encoding UTF8
 
@@ -510,17 +496,27 @@ function Invoke-FalconDeployment {
     catch {
         $failure = $_.Exception.Message
         Write-Warning "Falcon 部署未通过即时检查：$failure"
-        Write-Warning '正在自动恢复 bananakid 基准驱动。'
-        [void](Invoke-ForcedDriverUpdate -TargetHardwareId $TargetHardwareId -InfPath $BaseInf)
-        Start-Sleep -Seconds 3
-        $rolledBack = Get-TargetDeviceInfo -TargetHardwareId $TargetHardwareId -IncludeKernelHash
-        if ($rolledBack.ProblemCode -eq 0 -and $rolledBack.KernelSHA256 -eq $script:Expected.KernelSHA256) {
-            if ($after -and $after.InfPath -match '(?i)^oem\d+\.inf$') {
-                Remove-VerifiedFalconPackage -PublishedInf $after.InfPath -TargetHardwareId $TargetHardwareId
+        $failedInf = if ($null -ne $after) { $after.InfPath } else { (Get-TargetDeviceInfo -TargetHardwareId $TargetHardwareId).InfPath }
+        $previousInf = if ($before.InfPath -match '(?i)^oem\d+\.inf$') { Join-Path "$env:SystemRoot\INF" $before.InfPath } else { '' }
+        if (-not [string]::IsNullOrWhiteSpace($previousInf) -and (Test-Path -LiteralPath $previousInf -PathType Leaf)) {
+            Write-Warning "正在恢复安装前驱动：$($before.InfPath)"
+            [void](Invoke-ForcedDriverUpdate -TargetHardwareId $TargetHardwareId -InfPath $previousInf)
+            Start-Sleep -Seconds 3
+            $rolledBack = Get-TargetDeviceInfo -TargetHardwareId $TargetHardwareId
+            if ($rolledBack.ProblemCode -in @(0,14) -and $rolledBack.InfPath -ine $failedInf) {
+                if ($failedInf -match '(?i)^oem\d+\.inf$') {
+                    Remove-VerifiedFalconPackage -PublishedInf $failedInf -TargetHardwareId $TargetHardwareId
+                }
+                throw "Falcon 26.6.1 即时测试失败，已恢复安装前驱动：$($rolledBack.InfPath)。原始错误：$failure"
             }
-            throw "Falcon 26.6.1 即时测试失败，已自动恢复成功：$($rolledBack.InfPath)。原始错误：$failure"
         }
-        throw "Falcon 失败且自动回退未恢复正常；当前 ProblemCode=$($rolledBack.ProblemCode)。原始错误：$failure"
+        if (-not [string]::IsNullOrWhiteSpace($failedInf) -and
+            (Test-PublishedInfIdentity -PublishedInf $failedInf -TargetHardwareId $TargetHardwareId -Kind Falcon)) {
+            Write-Warning '没有可恢复的旧 OEM 驱动，正在卸载失败的 Falcon 包。'
+            Invoke-NativeCommand -FilePath 'pnputil.exe' -ArgumentList @('/delete-driver', $failedInf, '/uninstall', '/force') -SuccessExitCodes @(0,259,3010) | Out-Null
+            Invoke-NativeCommand -FilePath 'pnputil.exe' -ArgumentList @('/scan-devices') -SuccessExitCodes @(0,3010) | Out-Null
+        }
+        throw "Falcon 安装失败，失败包已尽量卸载；Windows 可能暂时使用基本显示驱动。原始错误：$failure"
     }
 
     Write-Host ''
@@ -539,7 +535,7 @@ function Invoke-FalconVerification {
     $isFalcon = ($current.ServiceName -match '(?i)^amduw23g-201163-')
     if ($isFalcon) {
         if ($current.ProblemCode -ne 0) {
-            throw "Falcon 26.6.1 重启后仍有 ProblemCode=$($current.ProblemCode)。请立即运行 -Rollback。"
+            throw "Falcon 26.6.1 重启后仍有 ProblemCode=$($current.ProblemCode)。请立即运行 -Rollback 卸载候选包。"
         }
         if ($current.KernelVersion -ne $script:Expected.KernelVersion -or $current.KernelSHA256 -ne $script:Expected.KernelSHA256) {
             throw '设备已启动，但当前 Falcon 内核版本或哈希不符合候选包。'
@@ -551,11 +547,11 @@ function Invoke-FalconVerification {
         return
     }
 
-    if ($current.ProblemCode -eq 0 -and $current.KernelSHA256 -eq $script:Expected.KernelSHA256) {
-        Write-Host '当前运行的是 bananakid 基准驱动，设备状态正常；尚未绑定 Falcon 候选包。' -ForegroundColor Yellow
+    if ($current.ProblemCode -eq 0) {
+        Write-Host "当前设备状态正常，但没有绑定 Falcon 包；当前 INF：$($current.InfPath)。" -ForegroundColor Yellow
         return
     }
-    throw "设备既不是正常 Falcon 包，也不是正常 bananakid 基准包；ProblemCode=$($current.ProblemCode)。"
+    throw "设备没有正常启动；ProblemCode=$($current.ProblemCode)。"
 }
 
 function Invoke-Main {
@@ -569,14 +565,12 @@ function Invoke-Main {
         $actionCount = @($Deploy.IsPresent,$Verify.IsPresent,$Rollback.IsPresent).Where({ $_ }).Count
         if ($actionCount -gt 1) { throw '-Deploy、-Verify 和 -Rollback 不能同时使用。' }
 
-        $resolvedBananakidRoot = Resolve-BananakidRoot -RequestedPath $BananakidRoot
-        $baseInf = Join-Path $resolvedBananakidRoot 'Driver\amdgpu.inf'
-        Write-Host "bananakid 回退基准：$resolvedBananakidRoot"
+        Write-Host '单包模式：不要求或捆绑完整 bananakid 回退包。'
         Write-Host "运行日志：$script:LogPath"
 
         if ($Rollback) {
-            Write-Step -Number 1 -Message '恢复 bananakid 基准驱动'
-            Invoke-BaselineRollback -BaseInf $baseInf -TargetHardwareId $HardwareId
+            Write-Step -Number 1 -Message '恢复安装前驱动或卸载 Falcon 包'
+            Invoke-SafeRollback -TargetHardwareId $HardwareId
             return
         }
         if ($Verify) {
@@ -590,15 +584,25 @@ function Invoke-Main {
         $package | Format-List
         Write-Host '候选包静态验证通过。' -ForegroundColor Green
 
-        if (-not $Deploy) {
-            Write-Host ''
-            Write-Host '当前只完成构建验证，尚未改动系统驱动。' -ForegroundColor Green
-            Write-Host '先确保 -Rollback 后设备 ProblemCode=0；再从高级启动选择 7/F7，并以管理员 PowerShell 加 -Deploy。'
+        if ($InstallSoftware -and -not $Deploy) {
+            Write-Step -Number 2 -Message '安装 AMD Software'
+            Invoke-AMDSoftwareInstallation -Package $package
             return
         }
 
-        Write-Step -Number 2 -Message '部署 Falcon 26.6.1 候选包并建立回退状态'
-        Invoke-FalconDeployment -Package $package -BaseInf $baseInf -TargetHardwareId $HardwareId
+        if (-not $Deploy) {
+            Write-Host ''
+            Write-Host '当前只完成构建验证，尚未改动系统驱动。' -ForegroundColor Green
+            Write-Host '从高级启动选择 7/F7 后，以管理员 PowerShell 加 -Deploy；加 -InstallSoftware 可同时安装 AMD Software。'
+            return
+        }
+
+        Write-Step -Number 2 -Message '部署 Falcon 26.6.1 单包并记录安装前驱动'
+        Invoke-FalconDeployment -Package $package -TargetHardwareId $HardwareId
+        if ($InstallSoftware) {
+            Write-Step -Number 3 -Message '安装 AMD Software'
+            Invoke-AMDSoftwareInstallation -Package $package
+        }
     }
     catch {
         Write-Error ("操作失败：{0}`n位置：{1}" -f $_.Exception.Message, $_.InvocationInfo.PositionMessage)

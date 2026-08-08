@@ -2,7 +2,7 @@
 
 [CmdletBinding()]
 param(
-    [ValidateSet('Menu','Validate','Deploy','Verify','Rollback','Security','HvciStatus','Build')]
+    [ValidateSet('Menu','Validate','Deploy','Verify','Rollback','Software','Security','HvciStatus','Build')]
     [string]$Action = 'Menu'
 )
 
@@ -11,21 +11,19 @@ $ErrorActionPreference = 'Stop'
 $toolkitRoot = Split-Path -Parent $PSScriptRoot
 $installer = Join-Path $toolkitRoot 'Install-AMD5600MFalcon2661.ps1'
 $falconRoot = Join-Path $toolkitRoot 'Falcon_Driver_26.6.1'
-$baselineRoot = Join-Path $toolkitRoot 'Bananakid_24.12.1'
 
 function Invoke-Build {
     $official = Read-Host 'Official AMD 26.6.1 extracted path / AMD 官方解压目录'
     $falcon = Read-Host 'Project Falcon repository path / Project Falcon 仓库目录'
-    $baseline = Read-Host 'bananakid 24.12.1 package path / bananakid 包目录'
+    $kernel = Read-Host 'Compatible amdkmdag.sys path / 兼容内核文件路径'
     $output = Read-Host 'New output directory / 新离线包输出目录'
     & (Join-Path $PSScriptRoot 'Build-AMD5600MFalconPackage.ps1') `
         -OfficialDriverRoot $official -ProjectFalconRoot $falcon `
-        -BananakidRoot $baseline -OutputRoot $output
+        -CompatibleKernelPath $kernel -OutputRoot $output
 }
 
 function Test-PayloadPresent {
-    (Test-Path -LiteralPath (Join-Path $falconRoot 'u0201163.inf') -PathType Leaf) -and
-    (Test-Path -LiteralPath (Join-Path $baselineRoot 'Driver\amdgpu.inf') -PathType Leaf)
+    (Test-Path -LiteralPath (Join-Path $falconRoot 'u0201163.inf') -PathType Leaf)
 }
 
 function Invoke-ToolkitAction {
@@ -37,12 +35,13 @@ function Invoke-ToolkitAction {
     if (-not (Test-PayloadPresent)) {
         throw 'Driver payload is absent. Run BUILD-PACKAGE.cmd first / 未找到驱动负载，请先运行 BUILD-PACKAGE.cmd。'
     }
-    $arguments = @('-DriverRoot',$falconRoot,'-BananakidRoot',$baselineRoot)
+    $arguments = @('-DriverRoot',$falconRoot)
     switch ($Selected) {
         'Validate' { & $installer @arguments }
         'Deploy'   { & $installer @arguments -Deploy }
         'Verify'   { & $installer @arguments -Verify }
         'Rollback' { & $installer @arguments -Rollback }
+        'Software' { & $installer @arguments -InstallSoftware }
         default    { throw "Unknown action: $Selected" }
     }
 }
@@ -58,10 +57,11 @@ while ($true) {
     Write-Host '1  Validate package / 验证驱动包'
     Write-Host '2  Deploy driver / 安装驱动（需要管理员和本次 F7 启动）'
     Write-Host '3  Verify after reboot / 重启后验证'
-    Write-Host '4  Roll back / 回退到 bananakid 基准'
-    Write-Host '5  Security audit / 安全审计'
-    Write-Host '6  HVCI status / 内存完整性状态'
-    Write-Host '7  Build offline kit / 从本地来源构建离线包'
+    Write-Host '4  Uninstall or restore previous driver / 卸载或恢复安装前驱动'
+    Write-Host '5  Install AMD Software / 安装 AMD Software'
+    Write-Host '6  Security audit / 安全审计'
+    Write-Host '7  HVCI status / 内存完整性状态'
+    Write-Host '8  Build single package / 从本地来源构建单包'
     Write-Host 'Q  Quit / 退出'
     $choice = (Read-Host 'Choose / 请选择').Trim().ToUpperInvariant()
     $selected = switch ($choice) {
@@ -69,9 +69,10 @@ while ($true) {
         '2' { 'Deploy' }
         '3' { 'Verify' }
         '4' { 'Rollback' }
-        '5' { 'Security' }
-        '6' { 'HvciStatus' }
-        '7' { 'Build' }
+        '5' { 'Software' }
+        '6' { 'Security' }
+        '7' { 'HvciStatus' }
+        '8' { 'Build' }
         'Q' { return }
         default { Write-Warning 'Invalid selection / 选择无效'; continue }
     }

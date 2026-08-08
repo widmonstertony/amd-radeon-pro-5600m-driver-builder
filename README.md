@@ -2,32 +2,100 @@
 
 [中文说明](README.zh-CN.md) | English
 
-A reproducible build, installation, verification, rollback, and security-audit toolkit for the AMD Radeon Pro 5600M in the Intel `MacBookPro16,4` running Windows through Boot Camp.
+A bilingual GUI and PowerShell toolkit that builds and installs the validated AMD Software 26.6.1 package for the Radeon Pro 5600M in the Intel `MacBookPro16,4` running Windows through Boot Camp.
 
-The validated combination uses:
+The final ready kit contains one driver package only:
 
-- AMD Software 26.6.1 user-mode components;
+- AMD Software 26.6.1 user-mode components (`32.0.21043.12001`);
 - Project Falcon's dedicated Radeon Pro 5600M INF/CAT;
-- the AMD 22.6.1-compatible `amdkmdag.sys` (`30.0.21030.1003`);
-- bananakid 24.12.1 as the rollback baseline.
+- the AMD-compatible `amdkmdag.sys` `30.0.21030.1003` kernel carried by Project Falcon.
 
-> This is an independent community toolkit. It is not affiliated with AMD, Apple, Project Falcon, or bananakid. It is not WHQL-certified and is not guaranteed to work with any anti-cheat product.
+It does **not** include or require a complete bananakid rollback package.
 
-## Public release and driver binaries
+> This is an independent community project, not an AMD, Apple, or Project Falcon product. The modified package is not WHQL-certified. Anti-cheat compatibility is not certified or guaranteed.
 
-Download the small toolkit ZIP from [GitHub Releases](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases).
+## Download and clean-Windows workflow
 
-The public release intentionally contains **no AMD driver binaries, CAT files, private keys, or third-party certificates**. AMD's current EULA does not grant permission to publicly redistribute or publish the driver software. The toolkit therefore builds the ready-to-install package locally from copies obtained by the user from their respective sources.
+Download the latest small toolkit ZIP from [GitHub Releases](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases), extract it, and double-click:
 
-You need these local source folders:
+```text
+START-GUI.cmd
+```
 
-1. [Official AMD Software 26.6.1](https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-6-1.html), extracted to reveal `WT6A_INF\u0201163.inf` and `B026079`.
-2. [Project Falcon](https://github.com/icywire/project-falcon) at commit `baaa80babb28dd2ac4d90e84796429e9d4ec2cdb`.
-3. [bananakid Radeon Pro 5600M 24.12.1](https://github.com/bananakid/amd-radeon-pro-5600m-boot-camp), used only as the verified compatible kernel and rollback source.
+The application provides buttons for:
 
-The build script checks exact SHA-256 values. It refuses unknown or changed source packages.
+1. downloading AMD 26.6.1 and the audited Project Falcon commit;
+2. verifying exact hashes and building a single ready package;
+3. restarting to Windows Advanced Startup;
+4. installing the driver and AMD Software together;
+5. reboot verification, security audit, and uninstall/recovery.
 
-## Verified hardware result
+This is reusable after a clean Windows installation. The default ready-package directory is:
+
+```text
+%USERPROFILE%\Downloads\AMD5600M-Falcon-26.6.1\AMD5600M-Falcon-26.6.1-Ready
+```
+
+Copy that generated directory to external storage if you want a fully offline reinstall kit.
+
+## Why the public Release is small
+
+bananakid's reported 454 MB file is a 7z archive. The verified local copy is 476,568,019 bytes compressed but 1.74 GiB after extraction. The earlier version of this toolkit produced about 3.33 GiB because it duplicated two complete driver trees: Falcon plus a bananakid rollback package.
+
+This version outputs only the Falcon package. During preparation it downloads the official AMD installer and Project Falcon, extracts only the required display payload and 13 MB compressed compatible kernel, and can delete temporary sources after a successful build.
+
+The public GitHub Release still contains no AMD driver binaries, modified AMD binaries, private keys, or third-party certificates. AMD binaries are downloaded directly from AMD after the user explicitly accepts AMD's EULA and are assembled locally.
+
+## Installation sequence
+
+### 1. Download and build
+
+Open `START-GUI.cmd`, check the AMD EULA box, then click **Download + Build**. The application verifies:
+
+- official AMD installer SHA-256;
+- official `u0201163.inf`, CAT, and current kernel hashes;
+- Project Falcon's exact commit INF/CAT hashes;
+- compatible kernel version, AMD embedded signature, and SHA-256;
+- final file count and every critical output hash.
+
+### 2. Enter the one-time F7 boot
+
+Click **Advanced startup**, then choose:
+
+```text
+Troubleshoot → Advanced options → Startup Settings → Restart
+Press 7 or F7: Disable driver signature enforcement
+```
+
+This one-time boot is required because the package catalog is not Microsoft/WHQL trusted. The toolkit does not enable permanent `testsigning` or `nointegritychecks`.
+
+### 3. Install driver and AMD Software
+
+After returning to Windows, reopen `START-GUI.cmd` and click **Install driver + AMD Software**. The installer:
+
+- refuses permanent test-signing mode;
+- confirms the current one-time signing policy;
+- adds and force-binds the exact Radeon Pro 5600M hardware ID;
+- verifies the service, kernel hash, and immediate device status;
+- launches AMD's signed `ccc2_install.exe`;
+- records the previously bound INF for recovery without bundling a second driver.
+
+### 4. Reboot and verify
+
+Reboot normally, reopen the GUI, and click **Verify after reboot**. Success requires:
+
+- `ProblemCode=0`;
+- service name beginning with `amduw23g-201163-`;
+- kernel version `30.0.21030.1003`;
+- kernel SHA-256 `B4D8F52B89FE585438E3FFE011770524D93015C130E102E2C020CAAF4489B8FF`.
+
+## Recovery without a bundled old package
+
+The installer records the INF that was bound before deployment. **Uninstall Falcon** first attempts to bind that existing Driver Store package. If it no longer exists, it removes Falcon and asks Windows to rescan; Windows then selects another available driver or Microsoft Basic Display Adapter.
+
+This recovery is smaller and avoids carrying an additional 1.7 GiB driver tree. It is not a promise that Windows will have an older AMD package available after a completely clean install.
+
+## Verified result
 
 Validated on 2026-08-07:
 
@@ -35,120 +103,48 @@ Validated on 2026-08-07:
 |---|---|
 | Computer | Apple `MacBookPro16,4` |
 | Hardware ID | `PCI\VEN_1002&DEV_7360&SUBSYS_021E106B&REV_41` |
-| Device state after reboot | `ProblemCode=0` |
-| Falcon INF | `u0201163.inf` |
+| Device after reboot | `ProblemCode=0` |
 | Display version | `32.0.21043.12001` |
 | Kernel version | `30.0.21030.1003` |
-| Kernel SHA-256 | `B4D8F52B89FE585438E3FFE011770524D93015C130E102E2C020CAAF4489B8FF` |
-| Kernel signature | Valid AMD embedded signature |
+| HVCI | Observed active with `ProblemCode=0` on this machine |
 | Game test | Forza Horizon 6 reported working normally |
-| HVCI runtime validation | Passed on this machine: `HvciActive=True`, driver `ProblemCode=0` |
 | Anti-cheat certification | None |
 
-## Quick start from the Release ZIP
+Read [Security and anti-cheat notes](docs/SECURITY-AND-ANTICHEAT.md) before relying on HVCI or an online anti-cheat product.
 
-### 1. Build the offline installation kit
+## Command-line alternatives
 
-Extract the Release ZIP and double-click:
+Automatic local preparation:
 
-```text
-BUILD-PACKAGE.cmd
+```powershell
+.\scripts\Prepare-AMD5600MSlimKit.ps1 `
+  -AcceptAmdEula -DownloadMissing
 ```
 
-Enter the three local source paths when prompted. The default output is:
+Install driver and AMD Software after the F7 boot:
 
-```text
-AMD5600M-Falcon-26.6.1-OfflineKit
+```powershell
+.\Install-AMD5600MFalcon2661.ps1 `
+  -DriverRoot '.\AMD5600M-Falcon-26.6.1-Ready\Falcon_Driver_26.6.1' `
+  -Deploy -InstallSoftware
 ```
 
-The builder:
+Verify after reboot:
 
-- locates and verifies the exact official AMD 26.6.1 display payload;
-- verifies Project Falcon's INF/CAT hashes;
-- normalizes the INF to the exact byte form covered by the audited CAT;
-- replaces only the three expected files;
-- includes the verified bananakid rollback `Driver` folder;
-- creates a complete `KIT-MANIFEST.json` with SHA-256 for every exported file;
-- rejects PFX/P12 private-key containers.
-
-### 2. Validate before installation
-
-Open the generated offline kit and run:
-
-```text
-START.cmd
+```powershell
+.\Install-AMD5600MFalcon2661.ps1 -Verify
 ```
-
-Choose `1 - Validate package`. This does not modify Windows.
-
-### 3. Enter the one-time F7 boot session
-
-Open Windows Settings and navigate to:
-
-```text
-System → Recovery → Advanced startup → Restart now
-Troubleshoot → Advanced options → Startup Settings → Restart
-Press 7 or F7: Disable driver signature enforcement
-```
-
-Do not enable permanent `testsigning` and do not use `nointegritychecks`.
-
-### 4. Install
-
-After returning from the F7 boot, open `START.cmd` and choose:
-
-```text
-2 - Deploy driver
-```
-
-The deployment requires an Administrator terminal. It verifies the currently loaded baseline, records rollback state, installs the package, force-binds the exact hardware ID, and automatically rolls back if immediate validation fails.
-
-### 5. Reboot and verify
-
-Reboot normally, open `START.cmd`, and choose:
-
-```text
-3 - Verify after reboot
-```
-
-Success requires all of the following:
-
-- `ProblemCode=0`;
-- a service name beginning with `amduw23g-201163-`;
-- kernel version `30.0.21030.1003`;
-- the expected kernel SHA-256.
-
-If validation fails, choose `4 - Roll back`.
-
-## AMD Software UI
-
-After the driver passes reboot verification, run this file from the generated offline kit as Administrator:
-
-```text
-Falcon_Driver_26.6.1\B026079\ccc2_install.exe
-```
-
-Run the toolkit verification again after installing the UI.
-
-## Memory integrity and anti-cheat
-
-The loaded AMD kernel passes basic static HVCI checks: NX, Force Integrity, Dynamic Base, `0x1000` section alignment, and no RWX sections. On 2026-08-07, HVCI was also observed running (`CodeIntegrityOptions=0x0000F401`) while the Radeon Pro 5600M remained at `ProblemCode=0` with the expected kernel hash and no matching recent Code Integrity rejection event. This validates this exact machine/configuration, not every Windows build or Mac.
-
-Use menu option `6` to query HVCI status. Read [Security and anti-cheat notes](docs/SECURITY-AND-ANTICHEAT.md) before attempting to enable it.
-
-The Project Falcon CAT is self-signed and is not trusted by Windows on the validated machine. The bananakid “WHQL Digital Signature Link” stages a different genuine AMD WHQL package that does not contain the 5600M `DEV_7360` hardware ID. It does not re-sign this Falcon package and cannot guarantee EAC, BattlEye, or Vanguard compatibility.
 
 ## Main files
 
-- `BUILD-PACKAGE.cmd` — interactive local package builder.
-- `START.cmd` — bilingual install/verify/rollback menu.
-- `Install-AMD5600MFalcon2661.ps1` — fixed-hash deployment engine.
-- `scripts/Build-AMD5600MFalconPackage.ps1` — reproducible package assembly.
-- `scripts/Test-AMD5600MSecurity.ps1` — read-only security and signature audit.
-- `scripts/Set-AMD5600MMemoryIntegrity.ps1` — HVCI status/trial controls.
-- `docs/REINSTALL.md` — reinstall and recovery procedure.
-- `config/validated-package.json` — machine-readable validated constants.
+- `START-GUI.cmd` / `START.cmd` — bilingual graphical application.
+- `scripts/AMD5600M-GUI.ps1` — WPF GUI.
+- `scripts/Prepare-AMD5600MSlimKit.ps1` — direct downloads, extraction, and one-package build.
+- `scripts/Build-AMD5600MFalconPackage.ps1` — reproducible fixed-hash assembler.
+- `Install-AMD5600MFalcon2661.ps1` — install, AMD Software, verification, and recovery engine.
+- `scripts/Test-AMD5600MSecurity.ps1` — read-only security audit.
+- `docs/REINSTALL.md` — clean-install and offline reuse guide.
 
 ## License scope
 
-The MIT license applies only to the original scripts and documentation in this repository. AMD, Apple, Project Falcon, and bananakid files remain subject to their respective owners' terms. See [NOTICE.md](NOTICE.md).
+The MIT license applies only to original scripts and documentation in this repository. AMD, Apple, and Project Falcon materials remain subject to their respective owners' terms. See [NOTICE.md](NOTICE.md).

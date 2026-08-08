@@ -1,14 +1,15 @@
-# AMD Radeon Pro 5600M Falcon 26.6.1 Toolkit — Release 1
+# AMD Radeon Pro 5600M Falcon 26.6.1 Toolkit — GUI single-package release
 
 ## Highlights
 
-- Reproducible local build from exact, user-supplied AMD/Project Falcon/bananakid sources.
-- Fixed SHA-256 validation for all critical source and output files.
-- Bilingual `START.cmd` menu for validation, deployment, reboot verification, rollback, security audit, and HVCI status.
-- Automatic rollback when immediate deployment checks fail.
-- Complete offline-kit manifest generation.
-- English and Simplified Chinese README files.
-- Public Release asset is source/tooling only and contains no AMD binaries, private keys, or certificates.
+- New bilingual WPF GUI launched by `START-GUI.cmd` or `START.cmd`.
+- Direct AMD 26.6.1 and fixed Project Falcon commit downloads.
+- Explicit AMD EULA acceptance before the official driver download.
+- One final Falcon driver package; no complete bananakid rollback tree.
+- Project Falcon's 13 MB compressed compatible kernel is extracted locally and checked against the validated SHA-256.
+- One-button driver plus AMD Software installation after the required F7 boot.
+- Recovery restores the previously bound Driver Store INF when available, or safely removes Falcon and rescans devices.
+- English and Simplified Chinese documentation for clean-Windows and offline reuse.
 
 ## Validated result
 
@@ -22,7 +23,6 @@
 
 ## Important limitations
 
-- Installation requires a one-time Windows F7 boot session because the modified driver package is not WHQL-certified.
-- HVCI passed on the validated machine, but other Windows builds and Mac models still require their own test.
+- The public release contains tooling only; AMD binaries are downloaded directly and assembled locally.
+- Installation requires a one-time Windows F7 session because the modified package is not WHQL trusted.
 - Anti-cheat compatibility is not certified or guaranteed.
-- Driver binaries are not included because third-party redistribution rights have not been granted.

@@ -1,89 +1,77 @@
-# Windows 重装后恢复 Radeon Pro 5600M Falcon 26.6.1
+# Windows 重装与离线复用 / Clean reinstall and offline reuse
 
-## 重装前
+## 最简单方式
 
-1. 使用 `Export-AMD5600MRecoveryKit.ps1` 导出到外置 SSD。
-2. 确认外置盘中至少有：
-   - `Falcon_Driver_26.6.1\u0201163.inf`
-   - `Falcon_Driver_26.6.1\B026079\amdkmdag.sys`
-   - `Bananakid_24.12.1\Driver\amdgpu.inf`
-   - `Install-AMD5600MFalcon2661.ps1`
-   - `KIT-MANIFEST.json`
-3. 保留 Apple Boot Camp 驱动和网络驱动副本。
-4. 不要只保存 Git 仓库；Git 仓库有意排除 AMD 二进制负载。
+1. 从项目的 [GitHub Releases](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases) 下载最新版工具 ZIP。
+2. 解压并双击 `START-GUI.cmd`。
+3. 勾选 AMD EULA，点击“下载 + 构建单包”。
+4. 点击“重启到高级启动”，选择启动选项 7/F7。
+5. 返回 Windows 后点击“一键安装驱动 + AMD Software”。
+6. 正常重启，再点击“重启后验证”。
 
-## 重装后准备
+The GUI performs the same sequence in English: download, fixed-hash build, F7 guidance, driver plus AMD Software installation, and reboot verification.
 
-1. 完成 Windows Update 和 Apple Boot Camp 基础驱动安装。
-2. 暂停 Windows Update 自动替换显示驱动，避免安装过程竞争。
-3. 将整个恢复包复制到本地短路径，例如 `C:\AMD5600M-Recovery`。
-4. 打开 PowerShell：
+## 保存一个真正离线的包
+
+第一次构建完成后，只需要备份这个目录：
+
+```text
+AMD5600M-Falcon-26.6.1-Ready
+```
+
+它包含：
+
+- `Falcon_Driver_26.6.1`：唯一一套驱动负载；
+- GUI、安装脚本和安全检查脚本；
+- `KIT-MANIFEST.json`：文件大小与 SHA-256 清单。
+
+不需要保存完整 bananakid 包。默认工作目录中的 `Downloads`、`Sources` 和 `Tools` 只是构建缓存；构建时勾选清理选项即可删除。
+
+Copy the ready directory to external storage. It is the reusable offline kit; the source caches are not required after a verified build.
+
+## 离线安装
+
+在重装后的 Windows 中复制回最终目录，双击 `START-GUI.cmd`，跳过下载构建，直接按以下顺序操作：
+
+1. “静态验证”；
+2. “重启到高级启动”，选择 7/F7；
+3. “一键安装驱动 + AMD Software”；
+4. 正常重启；
+5. “重启后验证”。
+
+## 命令行安装
 
 ```powershell
-cd C:\AMD5600M-Recovery
 Set-ExecutionPolicy -Scope Process Bypass
 .\Install-AMD5600MFalcon2661.ps1
 ```
 
-无参数运行只做固定哈希和结构验证，不修改系统。
-
-## 安装
-
-1. 打开“设置 → 系统 → 恢复 → 高级启动 → 立即重新启动”。
-2. 选择“疑难解答 → 高级选项 → 启动设置 → 重新启动”。
-3. 按 `7` 或 `F7`，仅本次禁用驱动程序强制签名。
-4. 回到 Windows 后不要先重启；打开管理员 PowerShell：
+F7 启动后：
 
 ```powershell
-cd C:\AMD5600M-Recovery
-Set-ExecutionPolicy -Scope Process Bypass
-.\Install-AMD5600MFalcon2661.ps1 -Deploy
+.\Install-AMD5600MFalcon2661.ps1 -Deploy -InstallSoftware
 ```
 
-脚本会自动找到恢复包内的 `Falcon_Driver_26.6.1` 和 `Bananakid_24.12.1`。如果目录名被改过，请显式传参：
-
-```powershell
-.\Install-AMD5600MFalcon2661.ps1 `
-  -DriverRoot 'C:\AMD5600M-Recovery\Falcon_Driver_26.6.1' `
-  -BananakidRoot 'C:\AMD5600M-Recovery\Bananakid_24.12.1' `
-  -Deploy
-```
-
-## 重启后验证
+重启后：
 
 ```powershell
 .\Install-AMD5600MFalcon2661.ps1 -Verify
-.\scripts\Test-AMD5600MSecurity.ps1 `
-  -OutputPath .\reports\post-install.json
 ```
 
-确认：
-
-- `ProblemCode=0`；
-- 服务名以 `amduw23g-201163-` 开头；
-- 内核版本 `30.0.21030.1003`；
-- SHA-256 为固定验证值。
-
-然后安装 AMD Software：
-
-```powershell
-Start-Process '.\Falcon_Driver_26.6.1\B026079\ccc2_install.exe' -Verb RunAs
-```
-
-## 失败恢复
-
-设备仍可进入 Windows 时：
+## 卸载与恢复
 
 ```powershell
 .\Install-AMD5600MFalcon2661.ps1 -Rollback
 ```
 
-若普通启动黑屏：进入 Windows 安全模式，再执行回退。若刚刚试开 HVCI，先执行：
+脚本会优先恢复安装前记录且仍留在 Driver Store 中的 INF；否则卸载 Falcon、扫描设备，并让 Windows 选择已有驱动或 Microsoft 基本显示适配器。
 
-```powershell
-.\scripts\Set-AMD5600MMemoryIntegrity.ps1 -Action Disable
-```
+The toolkit does not bundle a second old driver. On a completely clean Windows installation, uninstalling Falcon may therefore leave Microsoft Basic Display Adapter until another AMD package is installed.
 
-重启后再运行 `-Rollback` 和 `-Verify`。
+## 重要限制
 
-不要手动删除 `System32\DriverStore` 文件，也不要用 `git clean`、DDU 或 Driver Store 批量删除代替精确回退。
+- 不要永久开启 `testsigning` 或 `nointegritychecks`。
+- F7 只影响当前一次启动；正常重启后签名强制会恢复。
+- 修改后的 CAT 不受 Microsoft/WHQL 信任。
+- HVCI 已在这一台实机上验证，不代表所有 Windows 构建与 Mac 型号。
+- 没有任何 EAC、BattlEye、Vanguard 或其他反作弊兼容认证。
