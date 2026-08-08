@@ -43,7 +43,7 @@ jobs:
           if ($forbidden.Count -gt 0) {
             throw "Public asset contains forbidden binary/certificate files: $($forbidden.FullName -join ', ')"
           }
-          foreach ($required in @('README.md','README.zh-CN.md','START.cmd','BUILD-PACKAGE.cmd','RELEASE-MANIFEST.json')) {
+          foreach ($required in @('README.md','README.zh-CN.md','START.cmd','START-GUI.cmd','BUILD-PACKAGE.cmd','scripts\AMD5600M-GUI.ps1','scripts\Prepare-AMD5600MSlimKit.ps1','RELEASE-MANIFEST.json')) {
             if (-not (Test-Path -LiteralPath (Join-Path $extract $required))) {
               throw "Release asset is missing $required"
             }

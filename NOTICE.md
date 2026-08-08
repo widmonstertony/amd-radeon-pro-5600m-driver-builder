@@ -8,7 +8,6 @@ Users must obtain third-party source packages themselves and accept the applicab
 
 - AMD Software is governed by the [AMD Software EULA](https://www.amd.com/en/legal/eula/amd-software-eula.html). Section 3 currently restricts distribution, publication, and transfer of the Software and Documentation.
 - Project Falcon files remain the property of their respective authors and rightsholders.
-- bananakid package files remain the property of their respective authors and rightsholders.
 - Apple and Boot Camp names and components remain the property of Apple Inc.
 
 The local builder verifies and combines files on the user's own computer. It does not grant any additional rights to third-party software and does not convert a self-signed package into a Microsoft/WHQL-certified package.

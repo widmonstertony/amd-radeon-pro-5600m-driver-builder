@@ -2,7 +2,7 @@
 
 [CmdletBinding()]
 param(
-    [string]$Version = 'v26.6.1-toolkit.1',
+    [string]$Version = 'v26.6.1-toolkit.2',
     [string]$OutputDirectory = ''
 )
 
@@ -20,7 +20,7 @@ if (Test-Path -LiteralPath $assetPath) { throw "Release asset already exists: $a
 $staging = Join-Path ([IO.Path]::GetTempPath()) ("AMD5600M-Release-{0}" -f [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $staging | Out-Null
 try {
-    foreach ($file in @('README.md','README.zh-CN.md','RELEASE_NOTES.md','RELEASE_NOTES.zh-CN.md','NOTICE.md','LICENSE','START.cmd','BUILD-PACKAGE.cmd','Install-AMD5600MFalcon2661.ps1')) {
+    foreach ($file in @('README.md','README.zh-CN.md','RELEASE_NOTES.md','RELEASE_NOTES.zh-CN.md','NOTICE.md','LICENSE','START.cmd','START-GUI.cmd','BUILD-PACKAGE.cmd','Install-AMD5600MFalcon2661.ps1')) {
         Copy-Item -LiteralPath (Join-Path $repoRoot $file) -Destination $staging
     }
     foreach ($directory in @('scripts','docs','config')) {

@@ -8,17 +8,18 @@
     No AMD binaries are distributed with the public release. This script verifies and combines:
       1. the extracted official AMD 26.6.1 WT6A_INF payload;
       2. Project Falcon's exact 5600M INF/CAT;
-      3. bananakid 24.12.1's verified rollback driver and 22.6.1 kernel.
+      3. one verified AMD 22.6.1 / 30.0.21030.1003 compatible kernel.
 
-    The output contains the Falcon driver, a rollback package, this toolkit, and a full SHA-256
-    manifest. Existing output directories are never overwritten.
+    The output contains one Falcon driver package, this toolkit, and a full SHA-256 manifest.
+    It does not duplicate or retain a complete bananakid rollback package. Existing output
+    directories are never overwritten.
 #>
 
 [CmdletBinding()]
 param(
     [string]$OfficialDriverRoot = '',
     [string]$ProjectFalconRoot = '',
-    [string]$BananakidRoot = '',
+    [string]$CompatibleKernelPath = '',
     [string]$OutputRoot = '',
     [switch]$ValidateSourcesOnly,
     [switch]$VerifyExisting
@@ -91,31 +92,43 @@ function Resolve-FalconSource {
     throw 'Could not find the exact Project Falcon 26.6.1 5600M INF/CAT source.'
 }
 
-function Resolve-BananakidSource {
-    param([Parameter(Mandatory)][string]$Root)
+function Resolve-CompatibleKernel {
+    param([Parameter(Mandatory)][string]$RequestedPath)
 
-    $resolved = [IO.Path]::GetFullPath($Root)
-    $inf = Join-Path $resolved 'Driver\amdgpu.inf'
-    $kernel = Join-Path $resolved 'Driver\amd64\amdkmdag.sys'
-    if (-not (Test-Path -LiteralPath $inf -PathType Leaf)) { throw "bananakid INF missing: $inf" }
-    if (-not (Test-Path -LiteralPath $kernel -PathType Leaf)) { throw "bananakid kernel missing: $kernel" }
-    if ((Get-SHA256 $kernel) -ne $expected.CompatibleKernelHash) {
-        throw 'bananakid kernel hash is not the verified 30.0.21030.1003 file.'
+    $resolved = [IO.Path]::GetFullPath($RequestedPath)
+    $candidates = @()
+    if (Test-Path -LiteralPath $resolved -PathType Leaf) {
+        $candidates += Get-Item -LiteralPath $resolved
     }
-    [pscustomobject]@{ Root = $resolved; Inf = $inf; Kernel = $kernel }
+    elseif (Test-Path -LiteralPath $resolved -PathType Container) {
+        foreach ($relative in @('amdkmdag.sys','Driver\amd64\amdkmdag.sys','B026079\amdkmdag.sys')) {
+            $candidate = Join-Path $resolved $relative
+            if (Test-Path -LiteralPath $candidate -PathType Leaf) { $candidates += Get-Item -LiteralPath $candidate }
+        }
+        $candidates += @(Get-ChildItem -LiteralPath $resolved -Recurse -Filter 'amdkmdag.sys' -File -ErrorAction SilentlyContinue)
+    }
+    else {
+        throw "Compatible kernel source does not exist: $resolved"
+    }
+
+    foreach ($candidate in @($candidates | Sort-Object FullName -Unique)) {
+        if ((Get-SHA256 $candidate.FullName) -eq $expected.CompatibleKernelHash -and
+            $candidate.VersionInfo.FileVersion -eq '30.0.21030.1003' -and
+            (Get-AuthenticodeSignature -LiteralPath $candidate.FullName).Status -eq 'Valid') {
+            return $candidate.FullName
+        }
+    }
+    throw 'Could not find the verified AMD 30.0.21030.1003 compatible kernel.'
 }
 
 function Test-OfflineKit {
     param([Parameter(Mandatory)][string]$Root)
 
     $falcon = Join-Path $Root 'Falcon_Driver_26.6.1'
-    $baseline = Join-Path $Root 'Bananakid_24.12.1'
     $checks = [ordered]@{
         FalconInf = Join-Path $falcon 'u0201163.inf'
         FalconCat = Join-Path $falcon 'u0201163.cat'
         FalconKernel = Join-Path $falcon 'B026079\amdkmdag.sys'
-        BaselineInf = Join-Path $baseline 'Driver\amdgpu.inf'
-        BaselineKernel = Join-Path $baseline 'Driver\amd64\amdkmdag.sys'
     }
     foreach ($path in $checks.Values) {
         if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Offline kit is missing: $path" }
@@ -123,7 +136,6 @@ function Test-OfflineKit {
     if ((Get-SHA256 $checks.FalconInf) -ne $expected.FalconBuiltInfHash) { throw 'Built Falcon INF hash mismatch.' }
     if ((Get-SHA256 $checks.FalconCat) -ne $expected.FalconCatHash) { throw 'Built Falcon CAT hash mismatch.' }
     if ((Get-SHA256 $checks.FalconKernel) -ne $expected.CompatibleKernelHash) { throw 'Built Falcon kernel hash mismatch.' }
-    if ((Get-SHA256 $checks.BaselineKernel) -ne $expected.CompatibleKernelHash) { throw 'Rollback kernel hash mismatch.' }
     $falconFileCount = @(Get-ChildItem -LiteralPath $falcon -Recurse -File).Count
     if ($falconFileCount -ne $expected.FalconFiles) {
         throw "Falcon payload contains $falconFileCount files; expected $($expected.FalconFiles)."
@@ -153,16 +165,18 @@ if ($VerifyExisting) {
 
 if ([string]::IsNullOrWhiteSpace($OfficialDriverRoot)) { $OfficialDriverRoot = Read-Host 'Official AMD 26.6.1 extracted WT6A_INF or parent path / AMD 官方解压目录' }
 if ([string]::IsNullOrWhiteSpace($ProjectFalconRoot)) { $ProjectFalconRoot = Read-Host 'Project Falcon repository path / Project Falcon 仓库目录' }
-if ([string]::IsNullOrWhiteSpace($BananakidRoot)) { $BananakidRoot = Read-Host 'bananakid 24.12.1 package path / bananakid 包目录' }
+if ([string]::IsNullOrWhiteSpace($CompatibleKernelPath)) {
+    $CompatibleKernelPath = Read-Host 'Compatible amdkmdag.sys path / 兼容内核文件路径'
+}
 
 $official = Resolve-OfficialDriverRoot -Root $OfficialDriverRoot
 $falconSource = Resolve-FalconSource -Root $ProjectFalconRoot
-$bananakid = Resolve-BananakidSource -Root $BananakidRoot
+$compatibleKernel = Resolve-CompatibleKernel -RequestedPath $CompatibleKernelPath
 if ($ValidateSourcesOnly) {
     [pscustomobject]@{
         OfficialDriverRoot = $official
         ProjectFalconRoot = $falconSource.Root
-        BananakidRoot = $bananakid.Root
+        CompatibleKernel = $compatibleKernel
         ExpectedBuiltInfSHA256 = $expected.FalconBuiltInfHash
         CompatibleKernelSHA256 = $expected.CompatibleKernelHash
     } | Format-List
@@ -173,7 +187,7 @@ if (Test-Path -LiteralPath $output) { throw "Output already exists; refusing to 
 
 Write-Host "Official payload: $official"
 Write-Host "Falcon source:   $($falconSource.Root)"
-Write-Host "Rollback source: $($bananakid.Root)"
+Write-Host "Compatible core: $compatibleKernel"
 Write-Host "Output:          $output"
 
 New-Item -ItemType Directory -Path $output | Out-Null
@@ -189,13 +203,9 @@ try {
     $sourceInfText = $ansi.GetString([IO.File]::ReadAllBytes($falconSource.Inf)).Replace("`r`n", "`n")
     [IO.File]::WriteAllBytes((Join-Path $falconDestination 'u0201163.inf'), $ansi.GetBytes($sourceInfText))
     Copy-Item -LiteralPath $falconSource.Cat -Destination (Join-Path $falconDestination 'u0201163.cat') -Force
-    Copy-Item -LiteralPath $bananakid.Kernel -Destination (Join-Path $falconDestination 'B026079\amdkmdag.sys') -Force
+    Copy-Item -LiteralPath $compatibleKernel -Destination (Join-Path $falconDestination 'B026079\amdkmdag.sys') -Force
 
-    $baselineDestination = Join-Path $output 'Bananakid_24.12.1'
-    New-Item -ItemType Directory -Path $baselineDestination | Out-Null
-    Copy-Item -LiteralPath (Join-Path $bananakid.Root 'Driver') -Destination $baselineDestination -Recurse
-
-    foreach ($file in @('Install-AMD5600MFalcon2661.ps1','README.md','README.zh-CN.md','START.cmd','BUILD-PACKAGE.cmd','LICENSE','NOTICE.md')) {
+    foreach ($file in @('Install-AMD5600MFalcon2661.ps1','README.md','README.zh-CN.md','START.cmd','START-GUI.cmd','BUILD-PACKAGE.cmd','LICENSE','NOTICE.md')) {
         $source = Join-Path $toolkitRoot $file
         if (Test-Path -LiteralPath $source -PathType Leaf) { Copy-Item -LiteralPath $source -Destination $output }
     }
