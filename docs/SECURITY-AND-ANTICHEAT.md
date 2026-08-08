@@ -25,16 +25,17 @@
 
 ## HVCI 当前判断
 
-本机已观测到：
+本机最初关闭 HVCI 时完成静态检查；2026-08-07 随后又完成了开启后的运行复核：
 
 - VBS 状态为运行中；
-- HVCI 注册表 `Enabled=0`；
-- HVCI 服务未运行；
+- HVCI 注册表 `Enabled=1`；
+- Code Integrity 为 `0x0000F401`，`HvciActive=True`、`TestSigningActive=False`；
+- HVCI 运行时显卡仍为 `ProblemCode=0`，实际内核版本和 SHA-256 正确；
 - AMD 内核嵌入式签名有效；
 - PE 静态基础项通过：NX、Force Integrity、Dynamic Base、`0x1000` 节对齐、无 RWX 节；
 - 最近 Code Integrity 日志没有匹配 `amdkmdag/u0201163/Project Falcon` 的拒绝事件。
 
-因此结论是“可以做有回退措施的试开”，不是“已经证明兼容”。微软的完整验证路径包括：
+因此，这个精确的 MacBookPro16,4 / Windows / Falcon 26.6.1 组合已经通过本机 HVCI 运行测试。该结果不能外推到所有系统。微软面向驱动发布者的完整验证路径仍包括：
 
 1. Driver Verifier Code Integrity 检查；
 2. HVCI 开启后的实际运行；
