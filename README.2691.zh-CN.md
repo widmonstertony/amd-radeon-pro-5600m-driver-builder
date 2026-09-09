@@ -1,4 +1,4 @@
-# AMD Radeon Pro 5600M · Falcon 26.9.1
+# AMD Radeon Pro 5600M · 26.9.1 社区混合版
 
 这是给 **MacBookPro16,4 / Radeon Pro 5600M** 精确硬件 ID 制作的完整离线测试包：
 
@@ -7,6 +7,8 @@
 包内已包含驱动负载、AMD Software 和中英双语 GUI，安装时无需下载其他文件。它采用 AMD 26.9.1 的用户态驱动与 AMD Software（显示版本 `32.0.21045.9003`），同时保留已验证可启动的 AMD 签名内核 `30.0.21030.1003`。因此它是混合兼容版本，不是纯 26.9.1 内核，也不是 AMD、Apple 或 Project Falcon 的官方发布。
 
 这个精确版本已于 2026-09-09 在参考 MacBookPro16,4 上通过正常重启验证：`BootId 290 → 291`、`ProblemCode=0`、HVCI 正常运行（`0x0000F401`）、实际内核哈希匹配、AMD Software `25.10.45.09` 且 AMD 签名有效。每台电脑安装后仍会执行自己的最终验证。
+
+这不是 icywire/Project Falcon 的发布。旧文件名继续保留 `Falcon`，只是为了兼容此前的工具包。实际组合是 AMD 26.9.1 用户态组件，加上用户从 bananakid 包中取得的 AMD 签名兼容内核 `30.0.21030.1003`。
 
 ## 安装
 

@@ -1,4 +1,4 @@
-# AMD Radeon Pro 5600M · Falcon 26.9.1
+# AMD Radeon Pro 5600M · 26.9.1 Community Hybrid
 
 This is a complete offline test kit for the exact **MacBookPro16,4 / Radeon Pro 5600M** hardware ID:
 
@@ -7,6 +7,8 @@ This is a complete offline test kit for the exact **MacBookPro16,4 / Radeon Pro 
 The package includes the driver payload, AMD Software, and a bilingual GUI; no additional download is required during installation. It combines AMD 26.9.1 user-mode components and AMD Software (display version `32.0.21045.9003`) with the previously validated AMD-signed kernel `30.0.21030.1003`. It is therefore a hybrid compatibility build—not a pure 26.9.1 kernel and not an official AMD, Apple, or Project Falcon release.
 
 This exact build passed a normal-reboot test on the reference MacBookPro16,4 on 2026-09-09: `BootId 290 → 291`, `ProblemCode=0`, HVCI active (`0x0000F401`), the pinned live-kernel hash, AMD Software `25.10.45.09`, and valid AMD signatures. Every installation still performs its own final verification.
+
+This is not an icywire/Project Falcon release. Legacy filenames retain `Falcon` only for compatibility with earlier versions of this toolkit. The actual combination is AMD 26.9.1 user-mode components plus the AMD-signed `30.0.21030.1003` compatibility kernel obtained from the user's bananakid package.
 
 ## Installation
 

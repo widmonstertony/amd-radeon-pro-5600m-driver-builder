@@ -1,4 +1,4 @@
-# AMD Radeon Pro 5600M Falcon 26.9.1 Toolkit
+# AMD Radeon Pro 5600M 26.9.1 Community Hybrid Toolkit
 
 [中文说明](README.zh-CN.md) | English
 
@@ -13,7 +13,7 @@ The installer refuses unsupported hardware. “Any MacBook” is not a support c
 ## What the personal kit contains
 
 - AMD Software 26.9.1 user-mode payload (`32.0.21045.9003`);
-- the audited Falcon Navi configuration for Apple hardware;
+- the audited Radeon Pro 5600M INF compatibility configuration for Apple hardware;
 - the AMD-signed compatible `amdkmdag.sys` `30.0.21030.1003`;
 - the GUI, installer, rollback engine, bilingual guides and a complete SHA-256 manifest.
 
@@ -101,3 +101,5 @@ Rollback or explicitly restore the recorded Memory Integrity configuration:
 Validated on 2026-09-09 after a normal restart. The recorded result is `BootId 290 → 291`, `ProblemCode=0`, HVCI active (`Code Integrity 0x0000F401`), display version `32.0.21045.9003`, the exact compatible running kernel, AMD Settings MSI `2026.0821.0147.2068`, and a valid-signed `RadeonSoftware.exe 25.10.45.09`. The GUI validation lifecycle and UTF-8 output tests passed with no matching crash event. See `config/validated-package-26.9.1.json` for the machine-readable evidence.
 
 This is not an AMD, Apple, Microsoft or Project Falcon product. MIT covers only this repository's original scripts and documentation; upstream materials remain subject to their owners' terms. See [NOTICE.md](NOTICE.md).
+
+Despite legacy filenames containing `Falcon`, this 26.9.1 build is not an icywire/Project Falcon release. Project Falcon's published 5600M packages use a different compatibility-kernel lineage. This project combines AMD 26.9.1 user-mode components with the AMD-signed `30.0.21030.1003` compatibility kernel obtained from the user's bananakid package.

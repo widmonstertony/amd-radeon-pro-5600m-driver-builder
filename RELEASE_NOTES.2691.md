@@ -1,6 +1,8 @@
-# Falcon 26.9.1 — reference-validated GUI toolkit
+# Radeon Pro 5600M 26.9.1 Community Hybrid — validated GUI toolkit
 
 This release updates the Radeon Pro 5600M community compatibility toolkit to AMD Software 26.9.1 user-mode components (`32.0.21045.9003`) while retaining the AMD-signed compatible kernel `30.0.21030.1003`.
+
+This is not an icywire/Project Falcon release. The actual combination is AMD 26.9.1 user-mode components plus the AMD-signed `30.0.21030.1003` compatibility kernel obtained from the user's bananakid package. Legacy filenames containing `Falcon` are retained only to avoid breaking existing scripts and saved offline kits.
 
 Reference validation on Apple MacBookPro16,4 completed on 2026-09-09:
 
@@ -16,9 +18,11 @@ The public asset contains the bilingual source toolkit and local offline-kit bui
 
 ---
 
-# Falcon 26.9.1——参考机验证通过的 GUI 工具包
+# Radeon Pro 5600M 26.9.1 社区混合版——已验证 GUI 工具包
 
 本版本将 Radeon Pro 5600M 社区兼容工具更新到 AMD Software 26.9.1 用户态组件（`32.0.21045.9003`），同时保留带 AMD 有效签名的兼容内核 `30.0.21030.1003`。
+
+这不是 icywire/Project Falcon 的发布。实际组合是 AMD 26.9.1 用户态组件，加上用户从 bananakid 包中取得的 AMD 签名兼容内核 `30.0.21030.1003`。旧文件名继续保留 `Falcon`，只是为了避免破坏已有脚本和已经保存的离线包。
 
 2026-09-09 已在 Apple MacBookPro16,4 参考机完成验证：
 

@@ -1,4 +1,4 @@
-# AMD Radeon Pro 5600M Falcon 26.9.1 工具
+# AMD Radeon Pro 5600M 26.9.1 社区混合驱动工具
 
 中文说明 | [English](README.md)
 
@@ -13,7 +13,7 @@
 ## 个人离线包包含什么
 
 - AMD Software 26.9.1 用户态文件（`32.0.21045.9003`）；
-- 针对 Apple 硬件的 Falcon Navi 配置；
+- 针对 Apple 硬件审核过的 Radeon Pro 5600M INF 兼容配置；
 - 带有效 AMD 嵌入签名的兼容内核 `amdkmdag.sys` `30.0.21030.1003`；
 - GUI、安装/回退引擎、中英指南和完整 SHA-256 清单。
 
@@ -101,3 +101,5 @@ GUI 会保留所有错误和详细日志，并跨重启记住当前进度。语�
 已于 2026-09-09 经过正常重启实机验证。记录结果为 `BootId 290 → 291`、`ProblemCode=0`、HVCI 正常运行（`Code Integrity 0x0000F401`）、显示版本 `32.0.21045.9003`、实际兼容内核完全匹配、AMD Settings MSI `2026.0821.0147.2068`，以及带有效签名的 `RadeonSoftware.exe 25.10.45.09`。GUI 生命周期和 UTF-8 中文输出测试通过，应用程序日志没有对应崩溃事件。机器可读证据见 `config/validated-package-26.9.1.json`。
 
 本项目不是 AMD、Apple、Microsoft 或 Project Falcon 的官方产品。MIT 只适用于本仓库原创脚本和文档；上游材料继续受各自权利人的条款约束。详见 [NOTICE.md](NOTICE.md)。
+
+部分旧文件名仍包含 `Falcon`，仅为保持已有安装包和脚本兼容；这个 26.9.1 版本不是 icywire/Project Falcon 的发布。Project Falcon 已公开的 5600M 包使用另一套兼容内核来源。本项目实际组合为 AMD 26.9.1 用户态组件，加上用户从 bananakid 包中取得的 AMD 签名兼容内核 `30.0.21030.1003`。
