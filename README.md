@@ -1,8 +1,8 @@
-# AMD Radeon Pro 5600M Falcon 26.7.1 Toolkit
+# AMD Radeon Pro 5600M Falcon 26.9.1 Toolkit
 
 [中文说明](README.zh-CN.md) | English
 
-A bilingual WPF GUI and PowerShell toolkit for building and installing a personal AMD Software 26.7.1 offline kit on the validated Intel Boot Camp profile below:
+A bilingual WPF GUI and PowerShell toolkit for building and installing a personal AMD Software 26.9.1 offline kit on the validated Intel Boot Camp profile below:
 
 - Apple `MacBookPro16,4`
 - AMD Radeon Pro 5600M
@@ -12,7 +12,7 @@ The installer refuses unsupported hardware. “Any MacBook” is not a support c
 
 ## What the personal kit contains
 
-- AMD Software 26.7.1 user-mode payload (`32.0.21045.1000`);
+- AMD Software 26.9.1 user-mode payload (`32.0.21045.9003`);
 - the audited Falcon Navi configuration for Apple hardware;
 - the AMD-signed compatible `amdkmdag.sys` `30.0.21030.1003`;
 - the GUI, installer, rollback engine, bilingual guides and a complete SHA-256 manifest.
@@ -21,7 +21,7 @@ The public GitHub release contains **tooling only**. AMD's EULA does not permit 
 
 AMD EULA: <https://www.amd.com/en/legal/eula/amd-software-eula.html>
 
-Official AMD 26.7.1 release and download page: <https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-7-1.html>
+Official AMD 26.9.1 release and download page: <https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-9-1.html>
 
 When launched from a complete personal kit, the GUI automatically switches to **full offline installer mode**: source-file fields and the build stage disappear, and the workflow starts directly at Validate. The modified driver payload, AMD Software and GUI are already inside that private kit, so installation and later Windows reinstalls require no network connection or additional download. The original 986 MB AMD installer is not retained in the finished kit.
 
@@ -30,14 +30,14 @@ When launched from a complete personal kit, the GUI automatically switches to **
 Download the source-toolkit ZIP from [GitHub Releases](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases), extract it, then double-click:
 
 ```text
-START-GUI.cmd
+START-GUI-2691.cmd
 ```
 
 The GUI keeps errors visible, writes detailed logs and persists progress across restarts. Language defaults to the Windows UI language; theme defaults to the Windows app light/dark setting and follows changes while open. Header controls allow System/English/Chinese and System/Light/Dark overrides, which are remembered. Windows security requires two restarts, but the normal workflow has only one large **Recommended next step** button. No PowerShell script needs to be opened manually.
 
-1. For the first build, select the exact official AMD 26.7.1 installer and compatible AMD-signed `amdkmdag.sys`, accept the AMD EULA, then press the large button.
+1. For the first build, select the exact official AMD 26.9.1 installer and compatible AMD-signed `amdkmdag.sys`, accept the AMD EULA, then press the large button.
 2. Keep pressing that same large button as its label advances through **Build → Validate → Prepare → F7**.
-3. In Windows Startup Settings choose `7` or `F7` (disable driver signature enforcement for this boot only), then reopen `START-GUI.cmd`.
+3. In Windows Startup Settings choose `7` or `F7` (disable driver signature enforcement for this boot only), then reopen `START-GUI-2691.cmd`.
 4. Press the large button to install the driver and AMD Software; press it again when it changes to **Restart normally**.
 5. After the normal restart, reopen `START-GUI.cmd` and press the large **Verify** button. Success requires the driver, service, kernel, HVCI state and AMD Software version to all match.
 
@@ -61,12 +61,12 @@ Modified INF/catalog relationships are not WHQL trusted. Core Isolation/Memory I
 
 | Item | Expected value |
 |---|---|
-| Display version | `32.0.21045.1000` |
+| Display version | `32.0.21045.9003` |
 | Compatible kernel version | `30.0.21030.1003` |
 | Compatible kernel SHA-256 | `B4D8F52B89FE585438E3FFE011770524D93015C130E102E2C020CAAF4489B8FF` |
-| Built INF SHA-256 | `68CBB19122CFD3B00E7C81AAC98710E77EF3155925A4996179D46AB29444069C` |
-| Official CAT SHA-256 | `D5BD01E8354B01D00C0BB62C176237220C07B53E74B053ED98DBE711F607D795` |
-| AMD Settings MSI version | `2026.0713.1703.2068` |
+| Built INF SHA-256 | `3C96687F45E171EDA9133221BC076FE0F9A55E6EA405ECB67867E9C958BB4C37` |
+| Official CAT SHA-256 | `3A7D5011F2B9571473BBE96119F1E61FB0692CCD0B04BF9FC994010B15AC971F` |
+| AMD Settings MSI version | `2026.0821.0147.2068` |
 | Supported hardware ID | `PCI\VEN_1002&DEV_7360&SUBSYS_021E106B&REV_41` |
 
 ## Command line
@@ -74,30 +74,30 @@ Modified INF/catalog relationships are not WHQL trusted. Core Isolation/Memory I
 Build the complete personal offline kit:
 
 ```powershell
-.\scripts\Build-AMD5600MFalcon2671OfflineKit.ps1 `
-  -OfficialInstallerPath 'D:\Sources\whql-amd-software-adrenalin-edition-26.7.1-win11-a.exe' `
+.\scripts\Build-AMD5600MFalcon2691OfflineKit.ps1 `
+  -OfficialInstallerPath 'D:\Sources\whql-amd-software-adrenalin-edition-26.9.1-win11-a.exe' `
   -CompatibleKernelPath 'D:\Sources\amdkmdag.sys' `
-  -OutputRoot 'D:\AMD5600M-Falcon-26.7.1-OfflineKit' `
+  -OutputRoot 'D:\AMD5600M-Falcon-26.9.1-OfflineKit' `
   -AcceptAmdEula
 ```
 
 Prepare, install after F7, then verify after a normal restart:
 
 ```powershell
-.\Install-AMD5600MFalcon2671.ps1 -DriverRoot '.\Falcon_Driver_26.7.1' -Prepare
-.\Install-AMD5600MFalcon2671.ps1 -DriverRoot '.\Falcon_Driver_26.7.1' -Deploy -InstallSoftware
-.\Install-AMD5600MFalcon2671.ps1 -DriverRoot '.\Falcon_Driver_26.7.1' -Verify
+.\Install-AMD5600MFalcon2691Candidate.ps1 -DriverRoot '.\Falcon_Driver_26.9.1' -Prepare
+.\Install-AMD5600MFalcon2691Candidate.ps1 -DriverRoot '.\Falcon_Driver_26.9.1' -Deploy -InstallSoftware
+.\Install-AMD5600MFalcon2691Candidate.ps1 -DriverRoot '.\Falcon_Driver_26.9.1' -Verify
 ```
 
 Rollback or explicitly restore the recorded Memory Integrity configuration:
 
 ```powershell
-.\Install-AMD5600MFalcon2671.ps1 -Rollback
-.\Install-AMD5600MFalcon2671.ps1 -RestoreSecurity
+.\Install-AMD5600MFalcon2691Candidate.ps1 -Rollback
+.\Install-AMD5600MFalcon2691Candidate.ps1 -RestoreSecurity
 ```
 
 ## Project status
 
-Validated on 2026-08-08 after normal restarts. The recorded result is `BootId 276 → 278`, `ProblemCode=0`, HVCI active (`Code Integrity 0x0000F401`), the exact compatible running kernel, AMD Settings MSI `2026.0713.1703.2068`, and a valid-signed `RadeonSoftware.exe 25.10.45.01`. The GUI launch test remained running with no matching Application crash event. See `config/validated-package.json` for the machine-readable evidence.
+Validated on 2026-09-09 after a normal restart. The recorded result is `BootId 290 → 291`, `ProblemCode=0`, HVCI active (`Code Integrity 0x0000F401`), display version `32.0.21045.9003`, the exact compatible running kernel, AMD Settings MSI `2026.0821.0147.2068`, and a valid-signed `RadeonSoftware.exe 25.10.45.09`. The GUI validation lifecycle and UTF-8 output tests passed with no matching crash event. See `config/validated-package-26.9.1.json` for the machine-readable evidence.
 
 This is not an AMD, Apple, Microsoft or Project Falcon product. MIT covers only this repository's original scripts and documentation; upstream materials remain subject to their owners' terms. See [NOTICE.md](NOTICE.md).

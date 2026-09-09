@@ -2,7 +2,7 @@
 
 [CmdletBinding()]
 param(
-    [string]$Version = 'v26.7.1-toolkit.2',
+    [string]$Version = 'v26.9.1-toolkit.1',
     [string]$OutputDirectory = ''
 )
 
@@ -12,20 +12,20 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 if ([string]::IsNullOrWhiteSpace($OutputDirectory)) { $OutputDirectory = Join-Path $repoRoot 'dist' }
 $dist = [IO.Path]::GetFullPath($OutputDirectory)
 if (-not (Test-Path -LiteralPath $dist)) { New-Item -ItemType Directory -Path $dist | Out-Null }
-$assetName = "AMD5600M-Falcon-26.7.1-Toolkit-$Version.zip"
+$assetName = "AMD5600M-Falcon-26.9.1-Toolkit-$Version.zip"
 $assetPath = Join-Path $dist $assetName
-$checksumPath = Join-Path $dist 'SHA256SUMS-26.7.1.txt'
+$checksumPath = Join-Path $dist 'SHA256SUMS-26.9.1.txt'
 if (Test-Path -LiteralPath $assetPath) { throw "Release asset already exists: $assetPath" }
 
-$staging = Join-Path ([IO.Path]::GetTempPath()) ('AMD5600M-2671-Release-' + [guid]::NewGuid().ToString('N'))
+$staging = Join-Path ([IO.Path]::GetTempPath()) ('AMD5600M-2691-Release-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $staging | Out-Null
 try {
     $relativeFiles = @(
-        'README.md','README.zh-CN.md','RELEASE_NOTES.md','RELEASE_NOTES.zh-CN.md','NOTICE.md','LICENSE',
-        'START.cmd','START-GUI.cmd','Install-AMD5600MFalcon2671.ps1',
-        'scripts\AMD5600M-GUI.ps1','scripts\Build-AMD5600MFalcon2671OfflineKit.ps1','scripts\New-GitHubReleaseAsset.ps1',
-        'docs\GUI-GUIDE.md','docs\GUI-GUIDE.zh-CN.md','docs\REINSTALL.md','docs\SECURITY-AND-ANTICHEAT.md',
-        'config\validated-package.json'
+        'README.md','README.zh-CN.md','README.2691.md','README.2691.zh-CN.md','RELEASE_NOTES.2691.md','NOTICE.md','LICENSE',
+        'START-GUI-2691.cmd','Install-AMD5600MFalcon2691Candidate.ps1',
+        'scripts\AMD5600M-GUI-2691.ps1','scripts\Start-AMD5600M-GUI-2691.ps1',
+        'scripts\Build-AMD5600MFalcon2691OfflineKit.ps1','scripts\New-GitHubReleaseAsset.ps1',
+        'docs\SECURITY-AND-ANTICHEAT.md','config\validated-package-26.9.1.json'
     )
     foreach ($relative in $relativeFiles) {
         $source = Join-Path $repoRoot $relative
@@ -35,6 +35,8 @@ try {
         if (-not (Test-Path -LiteralPath $parent)) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }
         Copy-Item -LiteralPath $source -Destination $destination
     }
+    Copy-Item -LiteralPath (Join-Path $staging 'START-GUI-2691.cmd') -Destination (Join-Path $staging 'START-GUI.cmd')
+    Copy-Item -LiteralPath (Join-Path $staging 'START-GUI-2691.cmd') -Destination (Join-Path $staging 'START.cmd')
 
     $forbidden = @(Get-ChildItem -LiteralPath $staging -Recurse -File | Where-Object {
         $_.Extension -in @('.sys','.dll','.cat','.pfx','.p12','.cer','.exe','.msi','.ax','.ocx')

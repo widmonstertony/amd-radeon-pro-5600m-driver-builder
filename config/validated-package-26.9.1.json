@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "toolkitRelease": "v26.9.1-toolkit.1",
+  "status": "validated",
+  "validatedAt": "2026-09-09T00:37:03.7404455-07:00",
+  "machine": "Apple MacBookPro16,4",
+  "windowsBuild": "10.0.26200.0",
+  "hardwareId": "PCI\\VEN_1002&DEV_7360&SUBSYS_021E106B&REV_41",
+  "installBootId": 290,
+  "verifiedBootId": 291,
+  "display": {
+    "publishedInf": "oem96.inf",
+    "infName": "u0203729.inf",
+    "infSHA256": "3C96687F45E171EDA9133221BC076FE0F9A55E6EA405ECB67867E9C958BB4C37",
+    "driverVersion": "32.0.21045.9003",
+    "driverDate": "2026-05-29",
+    "problemCode": 0,
+    "serviceName": "amduw23g-201163-242f9a0a"
+  },
+  "catalog": {
+    "name": "u0203729.cat",
+    "sha256": "3A7D5011F2B9571473BBE96119F1E61FB0692CCD0B04BF9FC994010B15AC971F",
+    "fileSignature": "Valid Microsoft signature",
+    "modifiedPackageWhqlTrusted": false
+  },
+  "kernel": {
+    "version": "30.0.21030.1003",
+    "sha256": "B4D8F52B89FE585438E3FFE011770524D93015C130E102E2C020CAAF4489B8FF",
+    "embeddedSignature": "Valid AMD signature"
+  },
+  "security": {
+    "codeIntegrityOptions": "0x0000F401",
+    "memoryIntegrityConfigured": true,
+    "hvciRuntimeActive": true,
+    "permanentTestSigning": false
+  },
+  "amdSoftware": {
+    "productCode": "{5E53FCB9-1883-4118-A3DD-3A04F0599DAF}",
+    "productVersion": "2026.0821.0147.2068",
+    "cnVersion": "25.10.45.09",
+    "driverVersion": "32.0.21045.9003",
+    "executableProductVersion": "25.10.45.09;2391135;25.10.45.09;AMD-Radeon-Driver/drivers:bd2ab5ab1d363e98c0e4bd534ce0fbdf7522f614",
+    "executableSHA256": "D6E9BE1D5859F33CAB2E694F00E00BDAC1D203286F3804CB28C07A5D0A6D1D25",
+    "executableSignature": "Valid AMD signature",
+    "matchingCrashEvents": 0
+  },
+  "buildValidation": {
+    "driverFileCount": 188,
+    "signedBinaryCount": 119,
+    "exactInfHashPassed": true,
+    "exactKernelHashPassed": true,
+    "guiLifecyclePassed": true,
+    "utf8OutputPassed": true
+  },
+  "antiCheatCertified": false
+}
