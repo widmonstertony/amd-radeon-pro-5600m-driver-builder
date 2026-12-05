@@ -1,6 +1,10 @@
-# AMD Radeon Pro 5600M 26.9.1 社区混合驱动工具
+# AMD Radeon Pro 5600M 社区混合驱动工具
 
 中文说明 | [English](README.md)
+
+**R6.4 + 26.11.2 新版。** 使用 Boot Camp R6.4 内核、完整 26.11.2 用户态驱动和新版面板，请看[离线包构建器和 Forza 启动验证](README.26112.zh-CN.md)。下文为 26.9.1 GUI 的说明。
+
+## 26.9.1 GUI
 
 这是一个中英双语 WPF 图形界面与 PowerShell 工具，用于在下面这套已经限定的 Intel Boot Camp 硬件上，本机生成并安装个人 AMD Software 26.9.1 离线包：
 

@@ -1,6 +1,10 @@
-# AMD Radeon Pro 5600M 26.9.1 Community Hybrid Toolkit
+# AMD Radeon Pro 5600M Community Hybrid Toolkit
 
 [中文说明](README.zh-CN.md) | English
+
+**New R6.4 + 26.11.2 release.** For the full 26.11.2 user-mode stack and AMD Software on the Boot Camp R6.4 kernel, see the [offline builder and Forza launch verification](README.26112.md). The original 26.9.1 GUI documentation follows below.
+
+## 26.9.1 GUI
 
 A bilingual WPF GUI and PowerShell toolkit for building and installing a personal AMD Software 26.9.1 offline kit on the validated Intel Boot Camp profile below:
 

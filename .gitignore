@@ -20,6 +20,9 @@ payload/
 offline-kit/
 dist/
 AMD5600M-Falcon-26.6.1-OfflineKit/
+AMD5600M-Forza-R64-26.11.2-*/
+AMD5600M-Forza-R64-26.11.2-*.zip*
+__pycache__/
 *.pfx
 *.cer
 
