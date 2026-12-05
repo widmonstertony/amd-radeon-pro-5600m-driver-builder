@@ -1,7 +1,7 @@
 # AMD Radeon Pro 5600M — R6.4 + Adrenalin 26.11.2
 
 - **[下载 Offline Menu Edition（551 MB）](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.1/AMD5600M-Forza-R64-26.11.2-Offline-Menu.7z)**
-- **[下载完整离线版（1.48 GB）](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.1/AMD5600M-Forza-R64-26.11.2-Final.7z)**
+- **[下载 Full Offline Kit（完整版，1.48 GB）](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.1/AMD5600M-Forza-R64-26.11.2-Final.7z)**
 
 [English](README.md) · [最新 Release](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/latest)
 
@@ -20,7 +20,7 @@ AMD Software 能正常打开，系统页显示 **26.11.2** 并识别到 **Radeon
 两套离线包都包含通过 Forza 启动验证的 R6.4 + 26.11.2 驱动、同版本 AMD Software 面板和离线运行库。使用前先用 7-Zip 完整解压。
 
 - **Offline Menu Edition（离线菜单版）**通过 `5600M-26.11.2.cmd` 安装、修复面板或恢复此前备份的驱动。回退到原厂 R6.4 时，菜单从解压后的完整版读取 `Recovery/AMD-Official-R6.4-Full.zip`。
-- **完整版离线包**自带原厂 R6.4 回退压缩包，并提供独立的安装、面板修复和回退命令。
+- **Full Offline Kit** 就是 `AMD5600M-Forza-R64-26.11.2-Final.7z`。包内有独立的安装、面板修复和回退命令，自带用于恢复 AMD 原厂 R6.4 显示驱动的 `Recovery/AMD-Official-R6.4-Full.zip`。菜单版按 `6` 也使用这个 ZIP。
 
 在 Windows 启动设置中进入一次性 **7/F7** 会话。菜单版以管理员身份运行菜单并选 `1`，完整版以管理员身份运行 `INSTALL-ALL.cmd`。正常重启后，可用菜单选项 `4` 或 `CHECK-AFTER-REBOOT.cmd` 核对安装结果。
 
