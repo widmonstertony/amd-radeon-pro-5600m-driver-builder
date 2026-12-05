@@ -1,6 +1,6 @@
 # AMD Radeon Pro 5600M — R6.4 + Adrenalin 26.11.2
 
-- **[Download Banana Kit-style menu edition (551 MB)](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.1/AMD5600M-Forza-R64-26.11.2-BananaStyle.7z)**
+- **[Download Offline Menu Edition (551 MB)](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.1/AMD5600M-Forza-R64-26.11.2-Offline-Menu.7z)**
 - **[Download full offline edition (1.48 GB)](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.1/AMD5600M-Forza-R64-26.11.2-Final.7z)**
 
 [中文说明](README.zh-CN.md) · [Latest release](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/latest)
@@ -19,12 +19,12 @@ AMD Software opened and its System page showed version 26.11.2 and identified th
 
 Both archives include the Forza-tested R6.4 + 26.11.2 driver, the matching AMD Software app, and the offline runtime. Extract the archive with 7-Zip before using it.
 
-- The **Banana Kit-style menu edition** installs the driver and app from `5600M-26.11.2.cmd` and can restore a backed-up driver. The original R6.4 rollback option reads `Recovery/AMD-Official-R6.4-Full.zip` from the extracted full edition.
+- The **Offline Menu Edition** installs the driver and app from `5600M-26.11.2.cmd` and can restore a backed-up driver. The original R6.4 rollback option reads `Recovery/AMD-Official-R6.4-Full.zip` from the extracted full edition.
 - The **full offline edition** includes the original R6.4 rollback archive and separate commands for installation, app repair, and rollback.
 
 Enter Windows Startup Settings **7/F7** once, then run the menu as administrator and choose `1`, or run `INSTALL-ALL.cmd` as administrator in the full edition. Restart normally and use menu option `4` or `CHECK-AFTER-REBOOT.cmd` to verify the installation.
 
-![Banana Kit CMD menu with driver, AMD Software, verification, and rollback options](docs/5600m-26.11.2-banana-kit-menu.png)
+![Offline Menu Edition CMD menu with driver, AMD Software, verification, and rollback options](docs/5600m-26.11.2-banana-kit-menu.png)
 
 You can also assemble a kit locally from the two original AMD packages. [Offline builder download](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.1/AMD5600M-R64-26.11.2-Offline-Builder.zip) · [26.11.2 build guide](README.26112.md)
 
