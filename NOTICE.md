@@ -2,7 +2,7 @@
 
 The MIT license in this repository applies only to the original scripts and documentation authored for this toolkit.
 
-The public repository and GitHub Release do not contain AMD driver binaries, modified AMD binaries, driver catalogs, PFX/P12 private-key containers, or third-party certificates.
+The source tree and the offline builder download contain the toolkit scripts and documentation. The prebuilt offline archives listed in the README include AMD driver and software files, which remain subject to their applicable terms.
 
 Users must obtain third-party source packages themselves and accept the applicable terms before using them:
 

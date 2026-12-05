@@ -8,13 +8,14 @@ It targets the Intel Boot Camp MacBook Pro `MacBookPro16,4` with Radeon Pro 5600
 
 ## Get and install 26.11.2
 
-1. Download `AMD5600M-R64-26.11.2-Offline-Builder.zip` from the [latest release](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/latest).
-2. Follow the [26.11.2 build guide](README.26112.md) to run `BUILD-R64-26112.cmd` with the two original AMD packages. The builder verifies all 189 payload files and creates a complete personal offline kit.
-3. From the generated kit, run `VERIFY-PACKAGE.cmd`. Enter Windows Startup Settings **7/F7** once, then run `INSTALL-ALL.cmd` as administrator. Restart normally and run `CHECK-AFTER-REBOOT.cmd`.
+Both archives include the Forza-tested R6.4 + 26.11.2 driver, the matching AMD Software app, and the offline runtime. Extract the archive with 7-Zip before using it.
 
-The generated kit contains the driver, 26.11.2 app, offline runtime and recovery files. Use `REPAIR-AMD-SOFTWARE.cmd` for App repair, `RESTORE-PREVIOUS-DRIVER.cmd` for the exported driver, or `RESTORE-OFFICIAL-R64.cmd` for AMD's original R6.4.
+- The **Banana Kit-style menu edition** installs the driver and app from `5600M-26.11.2.cmd` and can restore a backed-up driver. The original R6.4 rollback option reads `Recovery/AMD-Official-R6.4-Full.zip` from the extracted full edition. [Download menu edition (551 MB)](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.1/AMD5600M-Forza-R64-26.11.2-BananaStyle.7z)
+- The **full offline edition** includes the original R6.4 rollback archive and separate commands for installation, app repair, and rollback. [Download full edition (1.48 GB)](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.1/AMD5600M-Forza-R64-26.11.2-Final.7z)
 
-The public download contains the builder and scripts. The AMD payload is assembled locally from the original sources, subject to the [AMD Software EULA](https://www.amd.com/en/legal/eula/amd-software-eula.html).
+Enter Windows Startup Settings **7/F7** once, then run the menu as administrator and choose `1`, or run `INSTALL-ALL.cmd` as administrator in the full edition. Restart normally and use menu option `4` or `CHECK-AFTER-REBOOT.cmd` to verify the installation.
+
+You can also assemble a kit locally from the two original AMD packages. [Offline builder download](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.1/AMD5600M-R64-26.11.2-Offline-Builder.zip) · [26.11.2 build guide](README.26112.md)
 
 ## Previous versions
 

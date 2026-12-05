@@ -8,13 +8,14 @@
 
 ## 下载和安装 26.11.2
 
-1. 到[最新 Release](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/latest)下载 `AMD5600M-R64-26.11.2-Offline-Builder.zip`。
-2. 按 [26.11.2 构建说明](README.26112.zh-CN.md)，把两份 AMD 官方原包交给 `BUILD-R64-26112.cmd`。构建器会校验 189 个负载文件，生成完整个人离线包。
-3. 在生成的离线包中运行 `VERIFY-PACKAGE.cmd`，进入 Windows 启动设置的一次性 **7/F7** 会话，以管理员运行 `INSTALL-ALL.cmd`。正常重启后运行 `CHECK-AFTER-REBOOT.cmd`。
+两套离线包都包含通过 Forza 启动验证的 R6.4 + 26.11.2 驱动、同版本 AMD Software 面板和离线运行库。使用前先用 7-Zip 完整解压。
 
-生成的离线包含驱动、26.11.2 面板、离线运行库和回退文件。`REPAIR-AMD-SOFTWARE.cmd` 修复面板，`RESTORE-PREVIOUS-DRIVER.cmd` 恢复导出的驱动，`RESTORE-OFFICIAL-R64.cmd` 回退到 AMD 原厂 R6.4。
+- **Banana Kit 风格菜单版**通过 `5600M-26.11.2.cmd` 安装、修复面板或恢复此前备份的驱动。回退到原厂 R6.4 时，菜单从解压后的完整版读取 `Recovery/AMD-Official-R6.4-Full.zip`。[下载菜单版（551 MB）](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.1/AMD5600M-Forza-R64-26.11.2-BananaStyle.7z)
+- **完整版离线包**自带原厂 R6.4 回退压缩包，并提供独立的安装、面板修复和回退命令。[下载完整版（1.48 GB）](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.1/AMD5600M-Forza-R64-26.11.2-Final.7z)
 
-公开下载提供构建器和脚本。AMD 文件由用户从官方原包在本机组装，适用 [AMD Software EULA](https://www.amd.com/en/legal/eula/amd-software-eula.html)。
+在 Windows 启动设置中进入一次性 **7/F7** 会话。菜单版以管理员身份运行菜单并选 `1`，完整版以管理员身份运行 `INSTALL-ALL.cmd`。正常重启后，可用菜单选项 `4` 或 `CHECK-AFTER-REBOOT.cmd` 核对安装结果。
+
+也可以用两份 AMD 官方原包在本机组装离线包。[下载离线构建器](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.1/AMD5600M-R64-26.11.2-Offline-Builder.zip) · [26.11.2 构建说明](README.26112.zh-CN.md)
 
 ## 旧版归档
 
