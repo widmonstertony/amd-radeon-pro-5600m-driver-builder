@@ -35,3 +35,13 @@ BUILD-R64-26112.cmd ^
 `REPAIR-AMD-SOFTWARE.cmd` 可独立修复面板。`RESTORE-PREVIOUS-DRIVER.cmd` 恢复刚安装前导出的 OEM 驱动，`RESTORE-OFFICIAL-R64.cmd` 使用随包的原厂 R6.4 ZIP 回退。这些入口不会代你重启。
 
 兼容结构参考 [bananakid](https://github.com/bananakid/amd-radeon-pro-5600m-boot-camp/blob/master/README.md) 和 [Project Falcon](https://github.com/icywire/project-falcon)，本版使用 AMD 原厂 Boot Camp R6.4 和 26.11.2 文件。
+
+### 可选 ReBAR 修复 · [#5](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/issues/5)
+
+在构建好的离线包中打开 **REBAR.cmd**。已装上一版 R6.4 + 26.11.2 的用户也可以[单独下载 ReBAR.ps1](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.2/ReBAR.ps1)，按[独立脚本说明](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/blob/v26.11.2-r64-toolkit.2/README.zh-CN.md#从-2691-升级后-rebar-显示已禁用)操作。
+
+1. 按 **C** 检查。仅在自定义 UEFI 已开启 ReBAR、显卡映射至少 512 MiB 且 AMD Software 仍显示 SAM 禁用时继续。
+2. 以管理员身份运行，按 **E**，再按 **Y** 确认，工具会先备份该显卡的原有设置。完成后正常重启。
+3. 再按 **C** 核对参数，并在 AMD Software 确认 SmartAccess Memory。如果参数被重置或 SAM 仍未启用，以管理员身份按 **R** 还原后重启。换驱动或使用 DDU 前先还原。
+
+注册表检查和还原已通过隔离测试，自定义 UEFI 的 5600M 仍待重启实测。

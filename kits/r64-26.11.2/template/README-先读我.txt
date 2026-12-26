@@ -34,7 +34,8 @@ AMD 原厂 CAT 仅覆盖各自原始包。混合驱动没有整包 WHQL 签名�
 
 可选的 ReBAR 修复（仅适用于自定义 UEFI 已开启大显存映射的机器）
 
-在离线包目录用 PowerShell 运行以下只读检查：
+打开 REBAR.cmd，按 C 检查，按 E 启用，按 R 恢复。启用和恢复需要管理员权限，操作后正常重启。
+也可以在离线包目录用 PowerShell 运行以下只读检查：
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Tools\ReBAR.ps1 -Action Check
 确认固件已开启 ReBAR、显卡映射至少为 512 MiB，且 AMD Software 仍显示禁用时，
 用管理员权限将 Check 改为 Enable 运行，正常重启后再运行 Check，并核对 AMD Software。

@@ -1,7 +1,7 @@
 # AMD Radeon Pro 5600M — R6.4 + Adrenalin 26.11.2
 
-- **[Download Offline Menu Edition (551 MB)](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.1/AMD5600M-Forza-R64-26.11.2-Offline-Menu.7z)**
-- **[Download Full Offline Kit (1.48 GB)](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.1/AMD5600M-Forza-R64-26.11.2-Full-Offline-Kit.7z)**
+- **[Download Offline Menu Edition (551 MB)](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.2/AMD5600M-Forza-R64-26.11.2-Offline-Menu.7z)**
+- **[Download Full Offline Kit (1.48 GB)](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.2/AMD5600M-Forza-R64-26.11.2-Full-Offline-Kit.7z)**
 
 [中文说明](README.zh-CN.md) · [Latest release](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/latest)
 
@@ -26,11 +26,15 @@ Enter Windows Startup Settings **7/F7** once, then run the menu as administrator
 
 ![Offline Menu Edition CMD menu with driver, AMD Software, verification, and rollback options](docs/5600m-26.11.2-banana-kit-menu.png)
 
-You can also assemble a kit locally from the two original AMD packages. [Offline builder download](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.1/AMD5600M-R64-26.11.2-Offline-Builder.zip) · [26.11.2 build guide](README.26112.md)
+The original menu is shown above. Toolkit 2 adds option **8** for ReBAR checks and recovery.
+
+You can also assemble a kit locally from the two original AMD packages. [Offline builder download](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.2/AMD5600M-R64-26.11.2-Offline-Builder.zip) · [26.11.2 build guide](README.26112.md)
 
 ## ReBAR disabled after upgrading from 26.9.1
 
-If a custom UEFI loader already enables a large BAR but AMD Software shows SmartAccess Memory disabled, try the optional [ReBAR.ps1](kits/r64-26.11.2/template/Tools/ReBAR.ps1) workaround for [issue #5](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/issues/5). Both existing editions can use the same file. Click **Download raw file** and open PowerShell in the download folder. New local builds include it in `Tools`.
+**Toolkit 2** includes the optional workaround for [issue #5](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/issues/5). Choose **8** in the menu edition or open `REBAR.cmd` in the full kit. Use **C** to check, **E** as administrator to enable and **C** after a normal restart. Check AMD Software and use **R** to restore if needed.
+
+If you already installed Toolkit 1, [download ReBAR.ps1](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.2/ReBAR.ps1) separately and open PowerShell in its folder.
 
 1. Run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\ReBAR.ps1 -Action Check`. This reads the active 5600M driver and Windows memory ranges. Only proceed if firmware ReBAR is already enabled and the GPU has a range of at least 512 MiB.
 2. In administrator PowerShell, repeat the command with `-Action Enable`. The script backs up the original values on that adapter and sets the [three community ReBAR flags](https://github.com/xCuri0/ReBarUEFI/wiki/Common-issues-%28and-fixes%29) together. Restart Windows normally.

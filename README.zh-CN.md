@@ -1,7 +1,7 @@
 # AMD Radeon Pro 5600M — R6.4 + Adrenalin 26.11.2
 
-- **[下载 Offline Menu Edition（551 MB）](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.1/AMD5600M-Forza-R64-26.11.2-Offline-Menu.7z)**
-- **[下载 Full Offline Kit（完整版，1.48 GB）](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.1/AMD5600M-Forza-R64-26.11.2-Full-Offline-Kit.7z)**
+- **[下载 Offline Menu Edition（551 MB）](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.2/AMD5600M-Forza-R64-26.11.2-Offline-Menu.7z)**
+- **[下载 Full Offline Kit（完整版，1.48 GB）](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.2/AMD5600M-Forza-R64-26.11.2-Full-Offline-Kit.7z)**
 
 [English](README.md) · [最新 Release](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/latest)
 
@@ -26,11 +26,15 @@ AMD Software 能正常打开，系统页显示 **26.11.2** 并识别到 **Radeon
 
 ![离线安装 CMD 菜单，含驱动安装、面板修复、文件校验和回退选项](docs/5600m-26.11.2-banana-kit-menu.png)
 
-也可以用两份 AMD 官方原包在本机组装离线包。[下载离线构建器](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.1/AMD5600M-R64-26.11.2-Offline-Builder.zip) · [26.11.2 构建说明](README.26112.zh-CN.md)
+上图为首版安装菜单。Toolkit 2 另有第 **8** 项用于 ReBAR 检查与恢复。
+
+也可以用两份 AMD 官方原包在本机组装离线包。[下载离线构建器](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.2/AMD5600M-R64-26.11.2-Offline-Builder.zip) · [26.11.2 构建说明](README.26112.zh-CN.md)
 
 ## 从 26.9.1 升级后 ReBAR 显示已禁用
 
-如果已通过自定义 UEFI 启用大显存映射，但 AMD Software 仍显示 SmartAccess Memory 已禁用，可以尝试 [Issue #5](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/issues/5) 的可选修复。菜单版和完整版均可单独下载 [ReBAR.ps1](kits/r64-26.11.2/template/Tools/ReBAR.ps1)，点 **Download raw file** 保存，在下载目录打开 PowerShell。新版源码构建的离线包在 `Tools` 目录内自带该脚本。
+**Toolkit 2** 已内置 [Issue #5](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/issues/5) 的可选修复。菜单版按 **8**，完整版打开 `REBAR.cmd`。按 **C** 检查，以管理员身份按 **E** 启用并确认，正常重启后再按 **C** 并查看 AMD Software。需要还原时按 **R** 并重启。
+
+已安装 Toolkit 1 的用户可[单独下载 ReBAR.ps1](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.2/ReBAR.ps1)，在脚本所在目录打开 PowerShell。
 
 1. 运行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\ReBAR.ps1 -Action Check`，只读检查当前 5600M 驱动和 Windows 分配的内存范围。仅在固件已启用 ReBAR 且显卡有至少 512 MiB 的映射时继续。
 2. 用管理员 PowerShell 把同一条命令的最后一个参数改成 `Enable` 再运行。脚本会在这块显卡的设备项下备份原值，并一起设置[社区方案中的三个 ReBAR 参数](https://github.com/xCuri0/ReBarUEFI/wiki/Common-issues-%28and-fixes%29)。完成后正常重启。
