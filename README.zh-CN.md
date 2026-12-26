@@ -28,6 +28,16 @@ AMD Software 能正常打开，系统页显示 **26.11.2** 并识别到 **Radeon
 
 也可以用两份 AMD 官方原包在本机组装离线包。[下载离线构建器](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.1/AMD5600M-R64-26.11.2-Offline-Builder.zip) · [26.11.2 构建说明](README.26112.zh-CN.md)
 
+## 从 26.9.1 升级后 ReBAR 显示已禁用
+
+如果已通过自定义 UEFI 启用大显存映射，但 AMD Software 仍显示 SmartAccess Memory 已禁用，可以尝试 [Issue #5](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/issues/5) 的可选修复。菜单版和完整版均可单独下载 [ReBAR.ps1](kits/r64-26.11.2/template/Tools/ReBAR.ps1)，点 **Download raw file** 保存，在下载目录打开 PowerShell。新版源码构建的离线包在 `Tools` 目录内自带该脚本。
+
+1. 运行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\ReBAR.ps1 -Action Check`，只读检查当前 5600M 驱动和 Windows 分配的内存范围。仅在固件已启用 ReBAR 且显卡有至少 512 MiB 的映射时继续。
+2. 用管理员 PowerShell 把同一条命令的最后一个参数改成 `Enable` 再运行。脚本会在这块显卡的设备项下备份原值，并一起设置[社区方案中的三个 ReBAR 参数](https://github.com/xCuri0/ReBarUEFI/wiki/Common-issues-%28and-fixes%29)。完成后正常重启。
+3. 再次运行 `Check`，并在 AMD Software 里确认 SmartAccess Memory 状态。如果驱动重置了参数或面板仍显示禁用，用管理员权限运行 `-Action Restore` 并重启。换驱动或使用 DDU 前先还原，避免备份随设备项被清除。
+
+26.11.2 与 26.9.1 使用不同内核。注册表参数保留只能证明设置已保存，SAM 实际启用情况仍待自定义 UEFI 的 5600M 验证。
+
 ## 旧版归档
 
 [26.9.1 GUI 说明](README.2691.zh-CN.md) · [全部 Release](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases)

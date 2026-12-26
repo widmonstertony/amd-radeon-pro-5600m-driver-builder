@@ -32,6 +32,15 @@ AMD 原厂 CAT 仅覆盖各自原始包。混合驱动没有整包 WHQL 签名�
 - 如果正常启动没有画面，在 Windows 恢复环境进安全模式，优先使用设备管理器的“回退驱动程序”。
   保留 State 中的备份。恢复入口不批量删除 Driver Store 驱动包。
 
+可选的 ReBAR 修复（仅适用于自定义 UEFI 已开启大显存映射的机器）
+
+在离线包目录用 PowerShell 运行以下只读检查：
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Tools\ReBAR.ps1 -Action Check
+确认固件已开启 ReBAR、显卡映射至少为 512 MiB，且 AMD Software 仍显示禁用时，
+用管理员权限将 Check 改为 Enable 运行，正常重启后再运行 Check，并核对 AMD Software。
+若驱动重置参数或面板仍显示禁用，将 Check 改为 Restore 以管理员权限运行并重启。
+备份保存在当前显卡的设备项中，换驱动或使用 DDU 前请先还原。自定义 UEFI 实机效果待验证。
+
 本机验证范围
 
 已启动的显示 INF 是 oem140.inf。打包时比对了它与包内 INF，以及实际选用的 R6.4 SYS、26.11.2 DX12 和 ADLX 文件。

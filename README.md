@@ -28,6 +28,16 @@ Enter Windows Startup Settings **7/F7** once, then run the menu as administrator
 
 You can also assemble a kit locally from the two original AMD packages. [Offline builder download](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.1/AMD5600M-R64-26.11.2-Offline-Builder.zip) · [26.11.2 build guide](README.26112.md)
 
+## ReBAR disabled after upgrading from 26.9.1
+
+If a custom UEFI loader already enables a large BAR but AMD Software shows SmartAccess Memory disabled, try the optional [ReBAR.ps1](kits/r64-26.11.2/template/Tools/ReBAR.ps1) workaround for [issue #5](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/issues/5). Both existing editions can use the same file. Click **Download raw file** and open PowerShell in the download folder. New local builds include it in `Tools`.
+
+1. Run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\ReBAR.ps1 -Action Check`. This reads the active 5600M driver and Windows memory ranges. Only proceed if firmware ReBAR is already enabled and the GPU has a range of at least 512 MiB.
+2. In administrator PowerShell, repeat the command with `-Action Enable`. The script backs up the original values on that adapter and sets the [three community ReBAR flags](https://github.com/xCuri0/ReBarUEFI/wiki/Common-issues-%28and-fixes%29) together. Restart Windows normally.
+3. Repeat `Check` and confirm SmartAccess Memory in AMD Software. If the driver resets a value or SAM stays disabled, run `-Action Restore` as administrator and restart. Restore before changing drivers or using DDU, which can remove the backup.
+
+The 26.11.2 kit uses a different kernel from 26.9.1. Registry persistence alone cannot confirm SAM operation. Verification on a custom-UEFI 5600M is pending.
+
 ## Previous versions
 
 [26.9.1 GUI documentation](README.2691.md) · [All releases](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases)
