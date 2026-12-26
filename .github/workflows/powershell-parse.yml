@@ -28,6 +28,9 @@ jobs:
             }
           }
           if ($failed) { throw 'PowerShell syntax validation failed.' }
+      - name: Check GPU clock interval handling
+        shell: powershell
+        run: .\tests\ClockReport.ps1
       - name: Check ReBAR support, reset detection and rollback
         shell: powershell
         run: .\tests\ReBAR.ps1

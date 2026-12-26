@@ -1,11 +1,20 @@
-# AMD Radeon Pro 5600M — R6.4 + Adrenalin 26.11.2
+# AMD Radeon Pro 5600M — R6.4 + Adrenalin 26.12.1
+
+**[下载 26.12.1 完整离线包 RC1](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.12.1-r64-rc.1/AMD5600M-R64-26.12.1-Full-Offline-Kit-RC1.7z)** · [SHA-256](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.12.1-r64-rc.1/AMD5600M-R64-26.12.1-Full-Offline-Kit-RC1.7z.sha256.txt) · [安装和回退](RELEASE_NOTES.26121.md#中文说明) · [English](README.md)
+
+适用于 Intel Boot Camp **MacBookPro16,4** 的 Radeon Pro 5600M REV_41。非官方混合驱动，主 INF 未签名。2025 年 6 月 11 日是保留的 R6.4 内核日期。DirectX、Vulkan、OpenGL 用户态组件和 AMD Software 面板已更新到 26.12.1。完整版内含 26.11.2 驱动与面板回退包、原厂 R6.4 显示驱动恢复包。
+
+| 版本 | 已验证 | 仍待验证 |
+| --- | --- | --- |
+| 26.12.1 RC1 | 重启、AMD 面板、《黑神话：悟空》与已有的 FSR 4.1.2 配置 | 《地平线 6》及更多机器 |
+| 26.11.2 | AMD 面板、《地平线 6》启动、《黑神话：悟空》 | 长时间运行的跨版本稳定性比较 |
+
+两版都出现热机降频。RC1 表示目前的测试范围。接电后可运行 `TEST-WUKONG-CLOCKS.cmd` 测量超过 1000 MHz 的时间占比。[实测数据和方法](kits/r64-26.12.1/README.md#实测说明)
+
+## 上一版与回退下载 · 26.11.2
 
 - **[下载 Offline Menu Edition（551 MB）](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.2/AMD5600M-Forza-R64-26.11.2-Offline-Menu.7z)**
 - **[下载 Full Offline Kit（完整版，1.48 GB）](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.2/AMD5600M-Forza-R64-26.11.2-Full-Offline-Kit.7z)**
-
-[English](README.md) · [最新 Release](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/latest)
-
-**当前版本是 R6.4 + 26.11.2。** 采用 AMD Boot Camp R6.4 内核 `30.0.13045.22003`、完整的 Adrenalin 26.11.2 Display2 用户态驱动，以及配套的 AMD Software 26.11.2 面板。
 
 适用于 Intel Boot Camp 的 `MacBookPro16,4` 和 Radeon Pro 5600M，硬件 ID 为 `PCI\VEN_1002&DEV_7360&SUBSYS_021E106B&REV_41`。
 
