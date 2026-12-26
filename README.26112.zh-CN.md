@@ -38,7 +38,7 @@ BUILD-R64-26112.cmd ^
 
 ### 可选 ReBAR 修复 · [#5](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/issues/5)
 
-在构建好的离线包中打开 **REBAR.cmd**。已装上一版 R6.4 + 26.11.2 的用户也可以[单独下载 ReBAR.ps1](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.2/ReBAR.ps1)，按[独立脚本说明](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/blob/v26.11.2-r64-toolkit.2/README.zh-CN.md#从-2691-升级后-rebar-显示已禁用)操作。
+若使用历史 26.11.2 压缩包，请在包外运行[更新的独立检测脚本](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.12.1-r64/ReBAR.ps1)，参阅[新版说明](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/blob/main/README.zh-CN.md#从-2691-升级后-rebar-显示已禁用)。脚本可直接检查 26.11.2 和 26.12.1。以下菜单步骤仅适用于重新构建的包。
 
 1. 按 **C** 检查。仅在自定义 UEFI 已开启 ReBAR、显卡映射至少 512 MiB 且 AMD Software 仍显示 SAM 禁用时继续。
 2. 以管理员身份运行，按 **E**，再按 **Y** 确认，工具会先备份该显卡的原有设置。完成后正常重启。

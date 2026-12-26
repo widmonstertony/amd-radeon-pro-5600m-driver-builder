@@ -41,9 +41,9 @@ You can also assemble a kit locally from the two original AMD packages. [Offline
 
 ## ReBAR disabled after upgrading from 26.9.1
 
-**Toolkit 2** includes the optional workaround for [issue #5](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/issues/5). Choose **8** in the menu edition or open `REBAR.cmd` in the full kit. Use **C** to check, **E** as administrator to enable and **C** after a normal restart. Check AMD Software and use **R** to restore if needed.
+The [issue #5](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/issues/5) update reads individual 64-bit allocations from Windows Configuration Manager, including large memory descriptors. The 512 MiB requirement still applies. The refreshed 26.12.1 kit includes this fix in `REBAR.cmd`. The archived 26.11.2 kits retain their original tools.
 
-If you already installed Toolkit 1, [download ReBAR.ps1](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.2/ReBAR.ps1) separately and open PowerShell in its folder.
+For an existing 26.11.2 or 26.12.1 installation, [download ReBAR.ps1](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.12.1-r64/ReBAR.ps1) outside the extracted kit to preserve its integrity checks. Open PowerShell in the download folder. No driver reinstall is required. If **System Settings Change** appears at each boot, leave it visible and run only `Check` to identify the window owner, adapter problem code and allocated ranges. If GPU-Z already shows ReBAR enabled, compare the AMD Software status before considering any change.
 
 1. Run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\ReBAR.ps1 -Action Check`. This reads the active 5600M driver and Windows memory ranges. Only proceed if firmware ReBAR is already enabled and the GPU has a range of at least 512 MiB.
 2. In administrator PowerShell, repeat the command with `-Action Enable`. The script backs up the original values on that adapter and sets the [three community ReBAR flags](https://github.com/xCuri0/ReBarUEFI/wiki/Common-issues-%28and-fixes%29) together. Restart Windows normally.

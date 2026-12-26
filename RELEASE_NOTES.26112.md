@@ -9,7 +9,7 @@
 
 ### 可选 ReBAR 修复 · [#5](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/issues/5)
 
-菜单版按 **8**，完整版打开 **REBAR.cmd**。已装上一版 R6.4 + 26.11.2 的用户也可以[单独下载 ReBAR.ps1](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.2/ReBAR.ps1)，按[独立脚本说明](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/blob/v26.11.2-r64-toolkit.2/README.zh-CN.md#从-2691-升级后-rebar-显示已禁用)操作。
+若使用历史 26.11.2 压缩包，请在包外运行[更新的独立检测脚本](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.12.1-r64/ReBAR.ps1)，参阅[新版说明](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/blob/main/README.zh-CN.md#从-2691-升级后-rebar-显示已禁用)。脚本可直接检查 26.11.2 和 26.12.1。以下菜单步骤仅适用于重新构建的包。
 
 1. 按 **C** 检查。仅在自定义 UEFI 已开启 ReBAR、显卡映射至少 512 MiB 且 AMD Software 仍显示 SAM 禁用时继续。
 2. 以管理员身份运行，按 **E**，再按 **Y** 确认，工具会先备份该显卡的原有设置。完成后正常重启。
@@ -54,7 +54,7 @@ Both packages include the Boot Camp R6.4 kernel `30.0.13045.22003`, 26.11.2 user
 
 ### Optional ReBAR recovery · [#5](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/issues/5)
 
-Use **8** in the menu edition or **REBAR.cmd** in the full kit. Owners of an earlier R6.4 + 26.11.2 kit can [download ReBAR.ps1](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.2/ReBAR.ps1) separately and follow the [standalone instructions](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/blob/v26.11.2-r64-toolkit.2/README.md#rebar-disabled-after-upgrading-from-2691).
+For existing archives, run the [updated standalone detector](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.12.1-r64/ReBAR.ps1) outside the kit. See [current instructions](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/blob/main/README.md#rebar-disabled-after-upgrading-from-2691). The script supports both 26.11.2 and 26.12.1. The menu steps below apply to rebuilt kits.
 
 1. Choose **C** to check the device and memory ranges. Only continue if your custom UEFI already enables ReBAR, the GPU has a range of at least 512 MiB and AMD Software reports SAM disabled.
 2. Run as administrator, choose **E**, confirm with **Y** and restart normally. The tool saves the previous settings for this adapter.

@@ -16,7 +16,11 @@ Restore with one-time F7 and administrator rights, then restart normally.
   RESTORE-PREVIOUS-DRIVER.cmd uses the installation record and saved driver.
 MPO-CHECK.cmd reports support. MPO-DEFAULT.cmd and MPO-RESTORE.cmd are optional
 policy changes for this installed driver. Keep State and restart after changes.
-ReBAR is optional. REBAR.cmd cannot enable a large BAR in firmware.
+ReBAR is optional. Use REBAR.cmd and C for a read-only check of individual
+64-bit memory ranges. With a recurring System Settings Change prompt, leave
+it open during Check and note the window owner and adapter problem code.
+A large range alone cannot confirm SAM. Avoid repeated overrides.
+REBAR.cmd cannot enable a large BAR in firmware.
 For measurements, load the game on AC power. Run as administrator and switch
 back within 8 seconds. TEST-WUKONG.cmd and TEST-FORZA.cmd sample 60 seconds.
 TEST-WUKONG-CLOCKS.cmd samples 16 minutes. Keep a fixed camera. See State.
@@ -37,7 +41,9 @@ Third-party software remains subject to its own terms. See Tools\PresentMon-LICE
   RESTORE-26.11.2.cmd 回退驱动和面板，需额外 2.5 GiB 空间。
   RESTORE-OFFICIAL-R64.cmd 只恢复原厂显示驱动。
   RESTORE-PREVIOUS-DRIVER.cmd 使用安装记录和备份恢复。
-建议保持 MPO 和 ReBAR 默认值。更改 MPO 策略后要重启，在相同驱动下使用原目录恢复。
+建议保持 MPO 和 ReBAR 默认值。REBAR.cmd 按 C 可只读检查各内存区间。
+开机反复提示 System Settings Change 时，保留弹窗并检查窗口进程和设备问题代码。
+更改 MPO 策略后要重启，在相同驱动下使用原目录恢复。
 接电并载入游戏后，管理员运行 TEST-WUKONG.cmd 或 TEST-FORZA.cmd，8 秒内切回游戏。
 TEST-WUKONG-CLOCKS.cmd 单独采样 16 分钟，保持视角不变。State 内 clocks.json
 第二行统计跳过前 10 分钟后的结果。Above1000Pct 是超过 1000 MHz 的时间占比估算，

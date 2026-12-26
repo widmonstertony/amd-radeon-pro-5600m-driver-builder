@@ -41,9 +41,9 @@ AMD Software 能正常打开，系统页显示 **26.11.2** 并识别到 **Radeon
 
 ## 从 26.9.1 升级后 ReBAR 显示已禁用
 
-**Toolkit 2** 已内置 [Issue #5](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/issues/5) 的可选修复。菜单版按 **8**，完整版打开 `REBAR.cmd`。按 **C** 检查，以管理员身份按 **E** 启用并确认，正常重启后再按 **C** 并查看 AMD Software。需要还原时按 **R** 并重启。
+[Issue #5](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/issues/5) 的工具修订版逐项读取 Windows 分配给这块 GPU 的普通和大内存区间，保留 64 位地址和 512 MiB 门槛。最新 26.12.1 包内的 `REBAR.cmd` 已包含修订。原 26.11.2 压缩包保留原版工具。
 
-已安装 Toolkit 1 的用户可[单独下载 ReBAR.ps1](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.2/ReBAR.ps1)，在脚本所在目录打开 PowerShell。
+已安装 26.11.2 或 26.12.1 的用户请[单独下载 ReBAR.ps1](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.12.1-r64/ReBAR.ps1)，放在解压目录之外，避免影响整包校验。无需重装驱动。请在脚本目录打开 PowerShell。如果每次开机都提示 **System Settings Change**，保持窗口打开并仅运行 `Check`，记录弹窗所属进程、设备问题代码和各内存区间。若 GPU-Z 显示已启用，先核对 AMD Software 的状态，避免反复写入。
 
 1. 运行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\ReBAR.ps1 -Action Check`，只读检查当前 5600M 驱动和 Windows 分配的内存范围。仅在固件已启用 ReBAR 且显卡有至少 512 MiB 的映射时继续。
 2. 用管理员 PowerShell 把同一条命令的最后一个参数改成 `Enable` 再运行。脚本会在这块显卡的设备项下备份原值，并一起设置[社区方案中的三个 ReBAR 参数](https://github.com/xCuri0/ReBarUEFI/wiki/Common-issues-%28and-fixes%29)。完成后正常重启。

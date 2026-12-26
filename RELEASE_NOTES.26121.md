@@ -8,6 +8,12 @@
 - Unofficial unsigned hybrid. The 2025-06-11 date belongs to the retained R6.4 kernel `30.0.13045.22003`. Includes the 26.12.1 Display2 user-mode stack and matching AMD app.
 - Includes both offline recovery archives, optional MPO and ReBAR checks, and read-only clock measurements. No game mods, firmware changes, power-limit adjustments or frame caps are applied.
 
+### ReBAR detection update · [issue #5](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/issues/5)
+
+[Standalone ReBAR.ps1 for 26.11.2 and 26.12.1](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.12.1-r64/ReBAR.ps1) · [SHA-256](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.12.1-r64/ReBAR.ps1.sha256.txt)
+
+The new check reads ordinary and large Windows resource descriptors separately. The reported 8 GiB and adjacent 2 MiB layout passes a simulated test. Testing on the reporter's custom UEFI is pending. A large allocation alone cannot confirm AMD SAM. Leave a recurring **System Settings Change** dialog visible and run only `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\ReBAR.ps1 -Action Check` to identify its owner. Keep the standalone tool outside older kits. This revision updates tooling and documentation, with the same driver and panel.
+
 ### Install and recover
 
 1. Keep a working recovery option. Verify the SHA-256, extract everything to a new writable short path, then run `VERIFY-PACKAGE.cmd`.
@@ -19,6 +25,8 @@
 Load a save on AC power. Run `TEST-WUKONG-CLOCKS.cmd` as administrator and return to the game within 8 seconds. Keep the same scene for 16 minutes. The second entry in `State/Clocks-*/clocks.json` excludes the first ten minutes. In the previous 26.12.1 run, no valid late interval exceeded 1000 MHz. The cause of GPU clock changes remains under investigation.
 
 ## 中文说明
+
+已修正大内存区间检测。已装 26.11.2 或 26.12.1 可在包外运行[独立脚本](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.12.1-r64/ReBAR.ps1)，无需重装。若开机反复出现 **System Settings Change**，保持弹窗打开，仅运行 `Check` 查看来源。已通过 8 GiB 模拟布局测试，仍需自定义 UEFI 实机确认。
 
 新版已在一台 MacBookPro16,4 上验证重启、AMD 面板和《黑神话：悟空》。26.11.2 已验证《地平线 6》启动，新版仍待复测。两版都有热机降频记录，目前无法判断哪版更稳定。游戏使用原有的 FSR 4.1.2 配置，公开包不含游戏补丁。
 

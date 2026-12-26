@@ -38,7 +38,7 @@ The design follows the community approach documented by [bananakid](https://gith
 
 ### Optional ReBAR recovery · [#5](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/issues/5)
 
-Open **REBAR.cmd** in the assembled kit. Owners of an earlier R6.4 + 26.11.2 kit can [download ReBAR.ps1](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.11.2-r64-toolkit.2/ReBAR.ps1) separately and follow the [standalone instructions](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/blob/v26.11.2-r64-toolkit.2/README.md#rebar-disabled-after-upgrading-from-2691).
+For existing archives, run the [updated standalone detector](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.12.1-r64/ReBAR.ps1) outside the kit. See [current instructions](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/blob/main/README.md#rebar-disabled-after-upgrading-from-2691). The script supports both 26.11.2 and 26.12.1. The menu steps below apply to rebuilt kits.
 
 1. Choose **C** to check the device and memory ranges. Only continue if your custom UEFI already enables ReBAR, the GPU has a range of at least 512 MiB and AMD Software reports SAM disabled.
 2. Run as administrator, choose **E**, confirm with **Y** and restart normally. The tool saves the previous settings for this adapter.
