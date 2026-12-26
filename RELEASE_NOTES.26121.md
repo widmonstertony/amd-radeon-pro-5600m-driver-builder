@@ -1,8 +1,8 @@
-## R6.4 + Adrenalin 26.12.1 · Full Offline Kit RC1
+## R6.4 + Adrenalin 26.12.1 · Full Offline Kit
 
-**[Download the full offline kit](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.12.1-r64-rc.1/AMD5600M-R64-26.12.1-Full-Offline-Kit-RC1.7z)** · [SHA-256](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.12.1-r64-rc.1/AMD5600M-R64-26.12.1-Full-Offline-Kit-RC1.7z.sha256.txt) · [Previous 26.11.2 downloads](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/tag/v26.11.2-r64-toolkit.2)
+**[Download the full offline kit](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.12.1-r64/AMD5600M-R64-26.12.1-Full-Offline-Kit.7z)** · [SHA-256](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.12.1-r64/AMD5600M-R64-26.12.1-Full-Offline-Kit.7z.sha256.txt) · [Previous 26.11.2 downloads](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/tag/v26.11.2-r64-toolkit.2)
 
-**One Mac tested.** The AMD Software 26.12.1 panel opened after reboot. Black Myth: Wukong loaded the B026884 DirectX driver and ran with the tester's existing FSR 4.1.2 setup. Forza Horizon 6 was previously tested on 26.11.2 and still needs a 26.12.1 run. RC1 indicates coverage so far. No comparative stability ranking or sustained 1 GHz claim.
+**One Mac tested.** The AMD Software 26.12.1 panel opened after reboot. Black Myth: Wukong loaded the B026884 DirectX driver and ran with the tester's existing FSR 4.1.2 setup. Forza Horizon 6 was previously tested on 26.11.2 and still needs a 26.12.1 run. No comparative stability ranking or sustained 1 GHz claim.
 
 - Intel Boot Camp **MacBookPro16,4** only, Radeon Pro 5600M `PCI\VEN_1002&DEV_7360&SUBSYS_021E106B&REV_41`.
 - Unofficial unsigned hybrid. The 2025-06-11 date belongs to the retained R6.4 kernel `30.0.13045.22003`. Includes the 26.12.1 Display2 user-mode stack and matching AMD app.

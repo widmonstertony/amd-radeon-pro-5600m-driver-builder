@@ -1,15 +1,15 @@
 # AMD Radeon Pro 5600M — R6.4 + Adrenalin 26.12.1
 
-**[Download 26.12.1 Full Offline Kit RC1](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.12.1-r64-rc.1/AMD5600M-R64-26.12.1-Full-Offline-Kit-RC1.7z)** · [SHA-256](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.12.1-r64-rc.1/AMD5600M-R64-26.12.1-Full-Offline-Kit-RC1.7z.sha256.txt) · [Install and recover](RELEASE_NOTES.26121.md#install-and-recover) · [中文说明](README.zh-CN.md)
+**[Download 26.12.1 Full Offline Kit](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.12.1-r64/AMD5600M-R64-26.12.1-Full-Offline-Kit.7z)** · [SHA-256](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.12.1-r64/AMD5600M-R64-26.12.1-Full-Offline-Kit.7z.sha256.txt) · [Install and recover](RELEASE_NOTES.26121.md#install-and-recover) · [中文说明](README.zh-CN.md)
 
 Unofficial hybrid with an unsigned display INF for the Intel Boot Camp **MacBookPro16,4** with Radeon Pro 5600M REV_41. The 2025-06-11 date comes from the retained R6.4 kernel. DirectX, Vulkan and OpenGL user-mode components and AMD Software are from 26.12.1. The full kit includes offline recovery for the 26.11.2 driver and panel and the factory R6.4 display driver.
 
 | Version | Verified on one Mac | Still to test |
 | --- | --- | --- |
-| 26.12.1 RC1 | Reboot, AMD Software, Black Myth: Wukong with an existing FSR 4.1.2 setup | Forza Horizon 6 and additional machines |
+| 26.12.1 | Reboot, AMD Software, Black Myth: Wukong with an existing FSR 4.1.2 setup | Forza Horizon 6 and additional machines |
 | 26.11.2 | AMD Software, Forza Horizon 6 launch, Black Myth: Wukong | Comparative long-term stability |
 
-Both builds showed lower clocks after warm-up. RC1 describes test coverage. Use `TEST-WUKONG-CLOCKS.cmd` on AC power to estimate time above 1000 MHz. [Measurements and build instructions](kits/r64-26.12.1/README.md)
+Both builds showed lower clocks after warm-up. Use `TEST-WUKONG-CLOCKS.cmd` on AC power to estimate time above 1000 MHz. [Measurements and build instructions](kits/r64-26.12.1/README.md)
 
 ## Previous version and rollback downloads · 26.11.2
 

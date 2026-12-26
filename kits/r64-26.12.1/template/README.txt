@@ -1,4 +1,4 @@
-Radeon Pro 5600M | R6.4 + Adrenalin 26.12.1 | Full Offline Kit RC1
+Radeon Pro 5600M | R6.4 + Adrenalin 26.12.1 | Full Offline Kit
 
 English
 For Intel Boot Camp MacBookPro16,4, PCI\VEN_1002&DEV_7360&SUBSYS_021E106B&REV_41 only.

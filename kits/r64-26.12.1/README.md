@@ -1,4 +1,4 @@
-# R6.4 + 26.12.1 RC1
+# R6.4 + 26.12.1
 
 [Install and roll back](../../RELEASE_NOTES.26121.md) · [中文实测说明](#实测说明)
 
@@ -28,7 +28,7 @@ Across the 26.12.1 capture, the clock analysis retained 402.55 seconds after min
 
 ## Local build
 
-Use Python 3.11+ on Windows, with the original Boot Camp R6.4 ZIP, the AMD 26.12.1 installer matching the pinned hash, [26.11.2 Toolkit 1 Offline Menu](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/tag/v26.11.2-r64-toolkit.1), and [PresentMon 2.6.1](https://github.com/GameTechDev/PresentMon/releases/tag/v2.6.1) x64 and its matching license. The older rollback archive is pinned by digest. Toolkit 2 has a different hash. The tools and both recovery files can also be sourced from the extracted RC1 archive.
+Use Python 3.11+ on Windows, with the original Boot Camp R6.4 ZIP, the AMD 26.12.1 installer matching the pinned hash, [26.11.2 Toolkit 1 Offline Menu](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/tag/v26.11.2-r64-toolkit.1), and [PresentMon 2.6.1](https://github.com/GameTechDev/PresentMon/releases/tag/v2.6.1) x64 and its matching license. The older rollback archive is pinned by digest. Toolkit 2 has a different hash. The tools and both recovery files can also be sourced from the extracted 26.12.1 archive.
 
 After reviewing and accepting applicable terms, run from this directory with the paths to your local files.
 
