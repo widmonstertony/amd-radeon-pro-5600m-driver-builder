@@ -19,7 +19,14 @@ policy changes for this installed driver. Keep State and restart after changes.
 ReBAR is optional. Use REBAR.cmd and C for a read-only check of individual
 64-bit memory ranges. With a recurring System Settings Change prompt, leave
 it open during Check and note the window owner and adapter problem code.
-A large range alone cannot confirm SAM. Avoid repeated overrides.
+A large range alone cannot confirm SAM. Check also reads AMD ADLX. Unknown
+means the query failed. If Enabled, leave the settings alone even with Mode 0.
+T is an optional experiment for issue #5 only. Use it as administrator only
+after confirming a reset to 1/1/0 with an 8 GiB mapping and SAM off in AMD
+Software. It backs up the three flags and DisableWorkstation, then tries all
+four at 1 on the same R6.4 kernel. This may affect workstation features.
+If DisableWorkstation is already 1, skip T. Restart and run C. If SAM remains
+off, use R as administrator and restart. No scheduled writes or guarantee of SAM.
 REBAR.cmd cannot enable a large BAR in firmware.
 For measurements, load the game on AC power. Run as administrator and switch
 back within 8 seconds. TEST-WUKONG.cmd and TEST-FORZA.cmd sample 60 seconds.
@@ -42,6 +49,11 @@ Third-party software remains subject to its own terms. See Tools\PresentMon-LICE
   RESTORE-OFFICIAL-R64.cmd 只恢复原厂显示驱动。
   RESTORE-PREVIOUS-DRIVER.cmd 使用安装记录和备份恢复。
 建议保持 MPO 和 ReBAR 默认值。REBAR.cmd 按 C 可只读检查各内存区间。
+同时查看 AMD ADLX 状态。Unknown 表示查询失败。Enabled 时即使 Mode 为 0 也无需改动。
+仅当确认重启后变回 1/1/0、单段映射为 8 GiB 且面板显示 SAM 关闭时，才考虑以管理员
+身份按 T 试验。若 DisableWorkstation 已为 1，请跳过。工具备份三项 ReBAR 设置及
+DisableWorkstation，尝试将四项设为 1，保留 R6.4 内核，可能影响工作站功能。
+重启后按 C 复查。若仍未启用，以管理员身份按 R 还原再重启。工具不会开机反复写入。
 开机反复提示 System Settings Change 时，保留弹窗并检查窗口进程和设备问题代码。
 更改 MPO 策略后要重启，在相同驱动下使用原目录恢复。
 接电并载入游戏后，管理员运行 TEST-WUKONG.cmd 或 TEST-FORZA.cmd，8 秒内切回游戏。

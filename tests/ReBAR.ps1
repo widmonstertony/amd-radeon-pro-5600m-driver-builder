@@ -55,6 +55,40 @@ try {
     if ($key.ValueCount -ne 2 -or $key.GetValue('KMD_RebarControlMode') -ne 0 -or $key.GetValue('OtherSetting') -ne 99) {
         throw 'Restore did not preserve absent, zero and unrelated values.'
     }
+    # Issue #5 after the detector update. Keep old three-value backups restorable.
+    $key.SetValue('KMD_RebarControlSupport', 1, 'DWord')
+    $key.SetValue('KMD_EnableReBarForLegacyASIC', 1, 'DWord')
+    $key.SetValue('DisableWorkstation', 1, 'DWord')
+    Assert-Rejection { Invoke-RebarAction $key TestSAM 'GPU1' 8GB 200 Disabled } '*already set*'
+    $key.DeleteValue('DisableWorkstation')
+    Assert-Rejection { Invoke-RebarAction $key TestSAM 'GPU1' 256MB 200 Disabled } '*large GPU memory*'
+    Assert-Rejection { Invoke-RebarAction $key TestSAM 'GPU1' 4GB 200 Disabled } '*8 GiB*'
+    Assert-Rejection { Invoke-RebarAction $key TestSAM 'GPU1' 8GB 200 Enabled } '*already reports SAM enabled*'
+    $key.SetValue('KMD_RebarControlSupport', 0, 'DWord')
+    Assert-Rejection { Invoke-RebarAction $key TestSAM 'GPU1' 8GB 200 Disabled } '*1/1/0*'
+    $key.SetValue('KMD_RebarControlSupport', 1, 'DWord')
+    if ($key.ValueCount -ne 4) { throw 'Rejected trial left a backup or profile.' }
+    Invoke-RebarAction $key TestSAM 'GPU1' 8GB 200 Disabled
+    if ($key.GetValue('DisableWorkstation') -ne 1 -or $key.GetValue('KMD_RebarControlMode') -ne 1) { throw 'Trial values missing' }
+    Assert-Rejection { Invoke-RebarAction $key TestSAM 'GPU1' 8GB 200 Disabled } '*already recorded*'
+    Assert-Rejection { Invoke-RebarAction $key Check 'GPU1' 8GB 300 Disabled } '*AMD reports SAM Disabled*'
+    Assert-Rejection { Invoke-RebarAction $key Check 'GPU1' 8GB 300 Unsupported } '*AMD reports SAM Unsupported*'
+    $key.SetValue('KMD_RebarControlMode', 0, 'DWord')
+    Assert-Rejection { Invoke-RebarAction $key Check 'GPU1' 8GB 300 Disabled } '*did not persist*'
+    Invoke-RebarAction $key Check 'GPU1' 8GB 300 Enabled | Out-Null
+    Invoke-RebarAction $key Restore 'GPU1' 0 0
+    if ($key.ValueCount -ne 4 -or $null -ne $key.GetValue('DisableWorkstation') -or $key.GetValue('KMD_RebarControlMode') -ne 0) {
+        throw 'Trial failed to restore the original state'
+    }
+    $key.SetValue('DisableWorkstation', 0, 'DWord')
+    Invoke-RebarAction $key TestSAM 'GPU1' 8GB 300 Disabled
+    Invoke-RebarAction $key Restore 'GPU1' 0 0
+    if ($key.GetValue('DisableWorkstation') -ne 0) { throw 'Original workstation value lost' }
+    $legacy = @{Device='GPU1'; Boot=100; Values=(Read-RebarValues $key)} | ConvertTo-Json -Compress
+    $key.SetValue($backupName,$legacy,'String')
+    $key.SetValue('DisableWorkstation',1,'DWord')
+    Invoke-RebarAction $key Restore 'GPU1' 0 0
+    if ($key.GetValue('DisableWorkstation') -ne 1) { throw 'Legacy restore changed unrelated setting' }
     $key.SetValue('KMD_RebarControlSupport', 'unexpected', 'String')
     Assert-Rejection { Invoke-RebarAction $key Enable 'GPU1' 8GB 300 } '*Expected DWORD*'
     Write-Host 'ReBAR policy and rollback checks passed.'

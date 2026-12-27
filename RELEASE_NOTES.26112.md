@@ -11,6 +11,8 @@
 
 若使用历史 26.11.2 压缩包，请在包外运行[更新的独立检测脚本](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.12.1-r64/ReBAR.ps1)，参阅[新版说明](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/blob/main/README.zh-CN.md#从-2691-升级后-rebar-显示已禁用)。脚本可直接检查 26.11.2 和 26.12.1。以下菜单步骤仅适用于重新构建的包。
 
+若重启后参数回到 `1/1/0`，先用新版独立脚本的 `Check` 查询 AMD ADLX。只有在 SAM 关闭、单段映射为 8 GiB 且 `DisableWorkstation` 缺失或为 0 时才考虑按上方说明试验 `TestSAM`。它保留 R6.4，可能影响工作站功能，效果待实测。归档压缩包未变。
+
 1. 按 **C** 检查。仅在自定义 UEFI 已开启 ReBAR、显卡映射至少 512 MiB 且 AMD Software 仍显示 SAM 禁用时继续。
 2. 以管理员身份运行，按 **E**，再按 **Y** 确认，工具会先备份该显卡的原有设置。完成后正常重启。
 3. 再按 **C** 核对参数，并在 AMD Software 确认 SmartAccess Memory。如果参数被重置或 SAM 仍未启用，以管理员身份按 **R** 还原后重启。换驱动或使用 DDU 前先还原。
@@ -55,6 +57,8 @@ Both packages include the Boot Camp R6.4 kernel `30.0.13045.22003`, 26.11.2 user
 ### Optional ReBAR recovery · [#5](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/issues/5)
 
 For existing archives, run the [updated standalone detector](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/releases/download/v26.12.1-r64/ReBAR.ps1) outside the kit. See [current instructions](https://github.com/widmonstertony/amd-radeon-pro-5600m-driver-builder/blob/main/README.md#rebar-disabled-after-upgrading-from-2691). The script supports both 26.11.2 and 26.12.1. The menu steps below apply to rebuilt kits.
+
+For a reset to `1/1/0`, use the new standalone `Check` to read AMD ADLX first. Consider the experimental `TestSAM` instructions above only with SAM off, a single 8 GiB mapping and `DisableWorkstation` absent or zero. It keeps R6.4 and may affect workstation features. SAM activation remains unverified. The archived kits are unchanged.
 
 1. Choose **C** to check the device and memory ranges. Only continue if your custom UEFI already enables ReBAR, the GPU has a range of at least 512 MiB and AMD Software reports SAM disabled.
 2. Run as administrator, choose **E**, confirm with **Y** and restart normally. The tool saves the previous settings for this adapter.

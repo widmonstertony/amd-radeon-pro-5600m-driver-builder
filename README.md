@@ -49,7 +49,15 @@ For an existing 26.11.2 or 26.12.1 installation, [download ReBAR.ps1](https://gi
 2. In administrator PowerShell, repeat the command with `-Action Enable`. The script backs up the original values on that adapter and sets the [three community ReBAR flags](https://github.com/xCuri0/ReBarUEFI/wiki/Common-issues-%28and-fixes%29) together. Restart Windows normally.
 3. Repeat `Check` and confirm SmartAccess Memory in AMD Software. If the driver resets a value or SAM stays disabled, run `-Action Restore` as administrator and restart. Restore before changing drivers or using DDU, which can remove the backup.
 
-The 26.11.2 kit uses a different kernel from 26.9.1. Registry persistence alone cannot confirm SAM operation. Verification on a custom-UEFI 5600M is pending.
+### If ControlMode returns to zero on restart
+
+The 26.9.1 kit used `amdkmdag.sys` file version `30.0.21030.1003`. Both 26.11.2 and 26.12.1 keep Boot Camp R6.4 `30.0.13045.22003`. The following test keeps the installed kernel.
+
+Run **C** in the updated `REBAR.cmd` or use `Check`. It now asks AMD ADLX about SAM independently of the Windows allocation. With `Enabled`, leave the settings alone even if ControlMode is zero. `Unknown` means the query failed. Check AMD Software before proceeding.
+
+**Experimental, only for the reset reported in #5.** If SAM is off after restart, a single allocation is 8 GiB, the three flags read `1/1/0`, and `DisableWorkstation` is absent or zero, you can try **T** as administrator. Restore an existing override and restart before testing. The standalone equivalent is `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\ReBAR.ps1 -Action TestSAM`.
+
+This saves all four values and sets them to 1 to test a workstation setting used by the 26.9.1 kit. It may affect workstation features. Restart, run **C** and check AMD Software. If SAM stays off or you see problems, use **R** (`-Action Restore`) as administrator and restart. The tool installs no startup task. The reset and restore logic passed simulated tests. SAM activation on the reporter's custom UEFI remains unverified.
 
 ## Previous versions
 

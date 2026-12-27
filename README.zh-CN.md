@@ -49,7 +49,15 @@ AMD Software 能正常打开，系统页显示 **26.11.2** 并识别到 **Radeon
 2. 用管理员 PowerShell 把同一条命令的最后一个参数改成 `Enable` 再运行。脚本会在这块显卡的设备项下备份原值，并一起设置[社区方案中的三个 ReBAR 参数](https://github.com/xCuri0/ReBarUEFI/wiki/Common-issues-%28and-fixes%29)。完成后正常重启。
 3. 再次运行 `Check`，并在 AMD Software 里确认 SmartAccess Memory 状态。如果驱动重置了参数或面板仍显示禁用，用管理员权限运行 `-Action Restore` 并重启。换驱动或使用 DDU 前先还原，避免备份随设备项被清除。
 
-26.11.2 与 26.9.1 使用不同内核。注册表参数保留只能证明设置已保存，SAM 实际启用情况仍待自定义 UEFI 的 5600M 验证。
+### 如果重启后 ControlMode 又变为 0
+
+26.9.1 包中的显卡内核 `amdkmdag.sys` 文件版本为 `30.0.21030.1003`。26.11.2 和 26.12.1 都使用 Boot Camp R6.4 的 `30.0.13045.22003`。以下测试保留当前内核。
+
+在新版 `REBAR.cmd` 中按 **C** 或运行 `Check`，分别查看 Windows 映射和 AMD ADLX 返回的 SAM 状态。若为 `Enabled`，即使 ControlMode 为 0 也无需调整。`Unknown` 表示查询失败，请先核对 AMD 面板。
+
+**仅供 Issue #5 的重置情况试验。** 确认重启后 SAM 关闭、单段映射为 8 GiB、三个参数变回 `1/1/0`，且 `DisableWorkstation` 缺失或为 0 时，可用管理员权限按 **T**。有旧备份时先还原、重启并复查。独立脚本命令为 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\ReBAR.ps1 -Action TestSAM`。
+
+工具会备份四项原值并全部设为 1，以测试 26.9.1 包用过的工作站设置，可能影响专业功能。重启后按 **C** 并核对 AMD 面板。若仍关闭或有异常，用管理员权限按 **R**（`-Action Restore`）还原并重启。工具不会创建开机任务。重置和还原逻辑已通过模拟测试，自定义 UEFI 上能否启用 SAM 仍待实测。
 
 ## 旧版归档
 

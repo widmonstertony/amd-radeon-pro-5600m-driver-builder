@@ -1,6 +1,6 @@
 #Requires -Version 5.1
 [CmdletBinding()]
-param([ValidateSet('Check','Enable','Restore')][string]$Action = 'Check')
+param([ValidateSet('Check','Enable','TestSAM','Restore')][string]$Action = 'Check')
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -38,6 +38,63 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
 namespace R64Memory {
+    // Read-only ADLX SDK interfaces. Never call deprecated SetEnabled.
+    public static class Sam {
+        [DllImport("amdadlx64.dll", CallingConvention=CallingConvention.Cdecl)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        static extern int ADLXQueryFullVersion(out ulong version);
+        [DllImport("amdadlx64.dll", CallingConvention=CallingConvention.Cdecl)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        static extern int ADLXInitialize(ulong version, out IntPtr system);
+        [DllImport("amdadlx64.dll", CallingConvention=CallingConvention.Cdecl)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        static extern int ADLXTerminate();
+        delegate int Get(IntPtr obj, out IntPtr result);
+        delegate int At(IntPtr obj, uint index, out IntPtr result);
+        delegate uint Count(IntPtr obj);
+        delegate int Query(IntPtr obj, [MarshalAs(UnmanagedType.LPWStr)] string iid, out IntPtr result);
+        delegate int Feature(IntPtr services, IntPtr gpu, out IntPtr result);
+        delegate int Flag(IntPtr obj, out byte value);
+        delegate int Release(IntPtr obj);
+        static T Call<T>(IntPtr obj, int slot) where T: class {
+            if (obj == IntPtr.Zero) throw new InvalidOperationException("Missing ADLX interface");
+            var fn=Marshal.ReadIntPtr(Marshal.ReadIntPtr(obj), IntPtr.Size*slot);
+            return Marshal.GetDelegateForFunctionPointer(fn,typeof(T)) as T;
+        }
+        static void Drop(IntPtr obj) { if(obj!=IntPtr.Zero) Call<Release>(obj,1)(obj); }
+        static void Require(int rc,string step) {
+            if(rc!=0) throw new InvalidOperationException(step+" returned ADLX status "+rc);
+        }
+        public static string Read(string hardware) {
+            ulong version;
+            IntPtr sys, list=IntPtr.Zero,tune=IntPtr.Zero,svc=IntPtr.Zero;
+            Require(ADLXQueryFullVersion(out version),"Version");
+            Require(ADLXInitialize(version,out sys),"Initialize");
+            try {
+                Require(Call<Get>(sys,1)(sys,out list),"GetGPUs");
+                Require(Call<Get>(sys,8)(sys,out tune),"GetGPUTuningServices");
+                Require(Call<Query>(tune,2)(tune,"IADLXGPUTuningServices1",out svc),"QueryInterface");
+                uint count=Call<Count>(list,3)(list);
+                for(uint i=0;i<count;i++) {
+                    IntPtr gpu=IntPtr.Zero, sam=IntPtr.Zero, id;
+                    try {
+                        Require(Call<At>(list,11)(list,i,out gpu),"At_GPUList");
+                        Require(Call<Get>(gpu,9)(gpu,out id),"PNPString");
+                        string pnp=Marshal.PtrToStringAnsi(id) ?? "";
+                        if(!pnp.Equals(hardware,StringComparison.OrdinalIgnoreCase) &&
+                           !pnp.StartsWith(hardware+"\\",StringComparison.OrdinalIgnoreCase)) continue;
+                        Require(Call<Feature>(svc,18)(svc,gpu,out sam),"GetSmartAccessMemory");
+                        byte supported,enabled;
+                        Require(Call<Flag>(sam,3)(sam,out supported),"IsSupported");
+                        if(supported==0) return "Unsupported";
+                        Require(Call<Flag>(sam,4)(sam,out enabled),"IsEnabled");
+                        return enabled==0 ? "Disabled" : "Enabled";
+                    } finally { Drop(sam); Drop(gpu); }
+                }
+                throw new InvalidOperationException("No exact ADLX PNP match");
+            } finally { Drop(svc); Drop(tune); Drop(list); ADLXTerminate(); }
+        }
+    }
     public sealed class Range {
         public uint Type;
         public ulong Start, End;
@@ -129,9 +186,19 @@ function Show-RebarDiagnostics($device) {
     if ($owners.Count -eq 0) { Write-Host 'No visible System Settings Change window detected in this session.' }
 }
 
-function Read-RebarValues($key) {
+function Get-AMDMemoryState {
+    try {
+        Initialize-RebarReader
+        return [R64Memory.Sam]::Read($hardwareId)
+    } catch {
+        Write-Warning "AMD SAM status unavailable. $($_.Exception.GetBaseException().Message)"
+        return 'Unknown'
+    }
+}
+
+function Read-RebarValues($key, $fields = $names) {
     $values = [ordered]@{}
-    foreach ($name in $names) {
+    foreach ($name in $fields) {
         $value = $key.GetValue($name, $null, 'DoNotExpandEnvironmentNames')
         if ($null -ne $value -and $key.GetValueKind($name) -ne 'DWord') {
             throw "Unexpected registry type for $name. Expected DWORD."
@@ -141,24 +208,32 @@ function Read-RebarValues($key) {
     return [pscustomobject]$values
 }
 
-function Write-RebarValues($key, $values) {
-    foreach ($name in $names) {
+function Write-RebarValues($key, $values, $fields = $names) {
+    foreach ($name in $fields) {
         if ($null -eq $values.$name) { $key.DeleteValue($name, $false) }
         else { $key.SetValue($name, [int]$values.$name, 'DWord') }
     }
-    $actual = Read-RebarValues $key
-    foreach ($name in $names) {
+    $actual = Read-RebarValues $key $fields
+    foreach ($name in $fields) {
         if ($actual.$name -ne $values.$name) { throw "Driver rejected the write to $name." }
     }
 }
 
-function Invoke-RebarAction($key, $operation, $instance, $bytes, $boot) {
-    $current = Read-RebarValues $key
+function Invoke-RebarAction($key, $operation, $instance, $bytes, $boot, $sam = 'Unknown') {
+    if ($operation -notin 'Check','Enable','TestSAM','Restore') { throw 'Invalid action' }
     $saved = $key.GetValue($backupName, $null, 'DoNotExpandEnvironmentNames')
+    $fields = $names
+    $profile = 'Enable'
     if ($null -ne $saved) {
         $snapshot = $saved | ConvertFrom-Json
         if ($snapshot.Device -ne $instance) { throw 'Backup belongs to a different device.' }
-        foreach ($name in $names) {
+        # Toolkit 2 snapshots have no Profile and cover only the original three values.
+        if ($snapshot.PSObject.Properties['Profile']) {
+            $profile = $snapshot.Profile
+            if ($profile -notin 'Enable','TestSAM') { throw 'Invalid backup profile.' }
+        }
+        if ($profile -eq 'TestSAM') { $fields = $names + 'DisableWorkstation' }
+        foreach ($name in $fields) {
             $value = $snapshot.Values.$name
             if ($null -ne $value -and $value -isnot [int] -and $value -isnot [long]) {
                 throw "Invalid backup value for $name."
@@ -166,39 +241,71 @@ function Invoke-RebarAction($key, $operation, $instance, $bytes, $boot) {
         }
     }
     if ($operation -eq 'Check') {
+        $current = Read-RebarValues $key ($names + 'DisableWorkstation')
         $current | Format-List
-        if ($bytes -lt 512MB) { Write-Warning 'No 512 MiB or larger memory range detected for this GPU. Enable is blocked.' }
-        if ($bytes -ge 512MB) {
-            Write-Host 'Large mapping present. This does not establish AMD SmartAccess Memory status.'
-            if ($current.KMD_RebarControlMode -eq 0) {
-                Write-Warning 'ControlMode is zero despite the large mapping. Check GPU-Z and AMD Software separately.'
+        Write-Host "AMD SmartAccess Memory (ADLX): $sam"
+        if ($bytes -lt 512MB) { Write-Warning 'Small GPU mapping. Enable and TestSAM are blocked.' }
+        if ($bytes -ge 512MB -and $current.KMD_RebarControlMode -eq 0) {
+            if ($sam -eq 'Enabled') {
+                Write-Host 'AMD reports SAM enabled despite ControlMode=0. Leave the driver settings alone.'
+            } elseif ($null -eq $saved -and $bytes -eq 8GB -and
+                      $current.KMD_RebarControlSupport -eq 1 -and $current.KMD_EnableReBarForLegacyASIC -eq 1) {
+                if ($current.DisableWorkstation -eq 1) {
+                    Write-Warning 'The compatibility flag is already set. Do not repeat writes. Report the ADLX result on issue #5.'
+                } else {
+                    Write-Warning '8 GiB mapped with ControlMode=0. TestSAM is an optional experiment. It may change workstation features.'
+                }
+            } else {
+                Write-Warning 'ControlMode is zero with a large mapping. Check AMD Software separately.'
             }
         }
         if ($null -eq $saved) { Write-Host 'No toolkit override recorded.'; return }
+        Write-Host "Saved profile: $profile"
         if ($boot -le $snapshot.Boot) { Write-Warning 'Restart Windows normally, then repeat Check.'; return }
-        foreach ($name in $names) {
+        if ($bytes -lt 512MB) { throw 'Large mapping no longer present. Restore the saved settings.' }
+        if ($sam -eq 'Enabled') { Write-Host 'AMD reports SAM enabled after restart.'; return }
+        foreach ($name in $fields) {
             if ($current.$name -ne 1) { throw "$name did not persist after restart. Use Restore and report the Check output on issue #5." }
         }
-        Write-Host 'All three settings persisted. Confirm SmartAccess Memory in AMD Software.'
+        if ($sam -in 'Disabled','Unsupported') {
+            throw "Registry settings persisted but AMD reports SAM $sam. Restore the saved settings. Do not repeat the override."
+        }
+        Write-Warning 'Registry settings persisted. SAM status is unknown. Confirm in AMD Software.'
         return
     }
-    if ($operation -eq 'Enable') {
-        # Never add adjacent allocations or infer the BAR from VRAM or registry settings.
+    if ($operation -ne 'Restore') {
         if ($bytes -lt 512MB) { throw 'Enable requires a large GPU memory range configured by firmware (at least 512 MiB).' }
         if ($null -ne $saved) { throw 'Override already recorded. Run Check or Restore before retrying.' }
-        $record = @{ Device = $instance; Boot = $boot; Values = $current } | ConvertTo-Json -Compress
+        if ($sam -eq 'Enabled') { throw 'AMD already reports SAM enabled. No changes made.' }
+        $desired = [pscustomobject]@{ KMD_RebarControlSupport = 1; KMD_EnableReBarForLegacyASIC = 1; KMD_RebarControlMode = 1 }
+        if ($operation -eq 'TestSAM') {
+            if ($bytes -ne 8GB) { throw 'TestSAM requires the 8 GiB mapping reported in issue #5.' }
+            $fields = $names + 'DisableWorkstation'
+            $desired | Add-Member -NotePropertyName DisableWorkstation -NotePropertyValue 1
+        }
+        $current = Read-RebarValues $key $fields
+        if ($operation -eq 'TestSAM') {
+            if ($current.KMD_RebarControlSupport -ne 1 -or $current.KMD_EnableReBarForLegacyASIC -ne 1 -or
+                $current.KMD_RebarControlMode -ne 0) { throw 'TestSAM requires the 1/1/0 state in issue #5.' }
+            if ($null -ne $current.DisableWorkstation -and $current.DisableWorkstation -ne 0) {
+                throw 'Workstation flag already set or unexpected. No change possible with this profile.'
+            }
+            Write-Warning 'Testing the 26.9.1 workstation setting on the current R6.4 kernel. No guarantee of SAM support.'
+        }
+        $record = @{ Device = $instance; Boot = $boot; Values = $current; Profile = $operation } | ConvertTo-Json -Compress
         $key.SetValue($backupName, $record, 'String')
         $key.Flush()
-        $desired = [pscustomobject]@{ KMD_RebarControlSupport = 1; KMD_EnableReBarForLegacyASIC = 1; KMD_RebarControlMode = 1 }
     } else {
         if ($null -eq $saved) { throw 'No toolkit backup on this adapter.' }
+        $current = Read-RebarValues $key $fields
         $desired = $snapshot.Values
     }
     try {
-        Write-RebarValues $key $desired
+        Write-RebarValues $key $desired $fields
+        $key.Flush()
     } catch {
-        Write-RebarValues $key $current
-        if ($operation -eq 'Enable') { $key.DeleteValue($backupName) }
+        Write-RebarValues $key $current $fields
+        if ($operation -ne 'Restore') { $key.DeleteValue($backupName) }
         throw
     }
     if ($operation -eq 'Restore') { $key.DeleteValue($backupName) }
@@ -217,11 +324,13 @@ $id = $target.Device.DeviceID
 Write-Host "R6.4 + $($target.Version) / $($target.Inf) / $($target.Path)"
 $bytes = 0
 $boot = 0
+$sam = 'Unknown'
 if ($Action -ne 'Restore') {
     if ($Action -eq 'Check') { Show-RebarDiagnostics $target.Device }
     if ($target.Device.ConfigManagerErrorCode -ne 0) { throw 'The display adapter is not running normally.' }
     $bytes = Get-LargestRange $target.Device
     Write-Host "Largest GPU memory range: $($bytes / 1MB) MiB"
+    $sam = Get-AMDMemoryState
     $boot = (Get-CimInstance Win32_OperatingSystem).LastBootUpTime.ToUniversalTime().Ticks
 }
 $mutex = [Threading.Mutex]::new($false, 'Global\AMD5600M_R64_ReBAR')
@@ -233,7 +342,7 @@ try {
     if ($null -eq $key) { throw 'Cannot open the display adapter registry key.' }
     try {
         if ($key.GetValue('InfPath') -ne $target.Inf) { throw 'Display driver changed during detection.' }
-        Invoke-RebarAction $key $Action $id $bytes $boot
+        Invoke-RebarAction $key $Action $id $bytes $boot $sam
     } finally { $key.Dispose() }
 } finally {
     if ($locked) { $mutex.ReleaseMutex() }
